@@ -8,13 +8,15 @@ import time
 import io
 import os
 import logging
+import asyncio
 from datetime import datetime
-from dotenv import load_dotenv
 import socketio
 from sqlalchemy.orm import Session
 
-# Load environment variables
-load_dotenv()
+# Load environment variables only if not in Docker/dev environment
+if os.environ.get("ENVIRONMENT") != "docker" and os.environ.get("ENVIRONMENT") != "dev":
+    from dotenv import load_dotenv
+    load_dotenv()
 
 # Import our services
 from services.image_processor import ImageProcessor
@@ -56,6 +58,10 @@ app.add_middleware(
 # Socket.IO server setup
 sio = socketio.AsyncServer(async_mode='asgi', cors_allowed_origins='*')
 socket_app = socketio.ASGIApp(sio, app)
+
+# Create database tables
+from database.connection import create_tables
+create_tables()
 
 # Include API routers
 app.include_router(projects_router, prefix="/api/v1/projects", tags=["projects"])
@@ -128,17 +134,22 @@ class MockDatabase:
         self.jobs = {}
         self.results = {}
         self.users = {}
+        self.projects = {}
+        self.versions = {}
+        self.comments = {}
 
     def get_user_by_api_key(self, api_key: str) -> Optional[Dict]:
-        # Mock user lookup
-        return {
-            "id": "user_123",
-            "email": "user@example.com",
-            "plan": "pro",
-            "daily_limit": 50,
-            "monthly_limit": 1000,
-            "is_active": True
-        }
+        # Mock user lookup - accept dev key for development
+        if api_key in ['dev_api_key_123', 'test_key']:
+            return {
+                "id": "user_123",
+                "email": "user@example.com",
+                "plan": "pro",
+                "daily_limit": 50,
+                "monthly_limit": 1000,
+                "is_active": True
+            }
+        return None
 
     def get_usage_stats(self, api_key: str) -> Dict:
         return {
@@ -184,8 +195,114 @@ class MockDatabase:
         # Mock usage increment
         pass
 
+    # Project methods
+    def create_project(self, project_data: Dict) -> str:
+        project_id = str(uuid.uuid4())
+        self.projects[project_id] = {
+            "id": project_id,
+            **project_data,
+            "created_at": datetime.now(),
+            "updated_at": datetime.now(),
+            "versions": []
+        }
+        return project_id
+
+    def get_projects(self, user_id: str) -> List[Dict]:
+        return [p for p in self.projects.values() if p.get("owner_id") == user_id]
+
+    def get_project(self, project_id: str) -> Optional[Dict]:
+        return self.projects.get(project_id)
+
+    def update_project(self, project_id: str, updates: Dict) -> bool:
+        if project_id in self.projects:
+            self.projects[project_id].update(updates)
+            self.projects[project_id]["updated_at"] = datetime.now()
+            return True
+        return False
+
+    def delete_project(self, project_id: str) -> bool:
+        if project_id in self.projects:
+            del self.projects[project_id]
+            return True
+        return False
+
+    # Version methods
+    def create_version(self, version_data: Dict) -> str:
+        version_id = str(uuid.uuid4())
+        project_id = version_data["project_id"]
+        self.versions[version_id] = {
+            "id": version_id,
+            **version_data,
+            "created_at": datetime.now()
+        }
+
+        # Add to project's versions
+        if project_id in self.projects:
+            if "versions" not in self.projects[project_id]:
+                self.projects[project_id]["versions"] = []
+            self.projects[project_id]["versions"].append(version_id)
+
+        return version_id
+
+    def get_versions(self, project_id: str) -> List[Dict]:
+        return [v for v in self.versions.values() if v.get("project_id") == project_id]
+
+    def get_version(self, version_id: str) -> Optional[Dict]:
+        return self.versions.get(version_id)
+
 # Initialize mock database
 db = MockDatabase()
+
+# Add some sample projects for development
+db.create_project({
+    "name": "E-commerce Homepage Redesign",
+    "description": "A/B testing different layouts for our main product page",
+    "owner_id": "user_123",
+    "is_public": False,
+    "settings": {}
+})
+
+db.create_project({
+    "name": "Mobile App Onboarding",
+    "description": "Testing user onboarding flow improvements",
+    "owner_id": "user_123",
+    "is_public": True,
+    "settings": {}
+})
+
+# Add sample versions
+project1_id = list(db.projects.keys())[0]
+project2_id = list(db.projects.keys())[1]
+
+db.create_version({
+    "project_id": project1_id,
+    "name": "Original Design",
+    "description": "Current live version",
+    "image_url": "https://via.placeholder.com/800x600?text=Original+Design",
+    "created_by": "user_123",
+    "branch_name": "main",
+    "tags": ["original", "baseline"]
+})
+
+db.create_version({
+    "project_id": project1_id,
+    "name": "Variant A - Hero Focus",
+    "description": "Larger hero section, reduced navigation",
+    "image_url": "https://via.placeholder.com/800x600?text=Variant+A",
+    "created_by": "user_123",
+    "branch_name": "experiment-a",
+    "tags": ["experiment", "hero-focus"]
+})
+
+db.create_version({
+    "project_id": project2_id,
+    "name": "Current Onboarding",
+    "description": "3-step onboarding flow",
+    "image_url": "https://via.placeholder.com/400x800?text=Current+Onboarding",
+    "created_by": "user_123",
+    "branch_name": "main",
+    "tags": ["mobile", "onboarding"]
+})
 
 # Initialize services
 image_processor = ImageProcessor()
@@ -368,24 +485,44 @@ async def create_analysis(
     # Create analysis job
     analysis_id = str(uuid.uuid4())
 
-    job = Job(
-        id=analysis_id,
-        user_id=user.id,
-        status="pending",
-        input_data=request.dict()
-    )
+    # Use mock database for development
+    import os
+    if os.environ.get("ENVIRONMENT") == "dev":
+        from api.main import db as mock_db
+        mock_db.create_job({
+            "id": analysis_id,
+            "user_id": user.id,
+            "status": "pending",
+            "input_data": request.dict(),
+            "created_at": datetime.now()
+        })
 
-    db.add(job)
-    db.commit()
+        # Queue background processing with mock db
+        background_tasks.add_task(
+            process_analysis_mock,
+            analysis_id=analysis_id,
+            request=request,
+            user=user
+        )
+    else:
+        job = Job(
+            id=analysis_id,
+            user_id=user.id,
+            status="pending",
+            input_data=request.dict()
+        )
 
-    # Queue background processing
-    background_tasks.add_task(
-        process_analysis,
-        analysis_id=analysis_id,
-        request=request,
-        user=user,
-        db=db
-    )
+        db.add(job)
+        db.commit()
+
+        # Queue background processing
+        background_tasks.add_task(
+            process_analysis,
+            analysis_id=analysis_id,
+            request=request,
+            user=user,
+            db=db
+        )
 
     return AnalysisResponse(
         analysis_id=analysis_id,
@@ -405,28 +542,50 @@ async def get_analysis(
     Returns 202 if still processing.
     Returns 200 with results if completed.
     """
-    # Query database for results
-    job = db.get_job(analysis_id)
+    # Use mock database for development
+    import os
+    if os.environ.get("ENVIRONMENT") == "dev":
+        from api.main import db as mock_db
+        job = mock_db.get_job(analysis_id)
 
-    if not job:
-        raise HTTPException(404, "Analysis not found")
+        if not job:
+            raise HTTPException(404, "Analysis not found")
 
-    # Verify ownership
-    if job.get("api_key") != api_key:
-        raise HTTPException(403, "Access denied")
+        if job["status"] == "processing":
+            raise HTTPException(202, "Analysis still processing")
 
-    if job["status"] == "processing":
-        raise HTTPException(202, "Analysis still processing")
+        if job["status"] == "failed":
+            raise HTTPException(500, f"Analysis failed: {job.get('error_message', 'Unknown error')}")
 
-    if job["status"] == "failed":
-        raise HTTPException(500, f"Analysis failed: {job.get('error_message', 'Unknown error')}")
+        # Get result
+        result = mock_db.get_result(analysis_id)
+        if not result:
+            raise HTTPException(404, "Analysis result not found")
 
-    # Get result
-    result = db.get_result(analysis_id)
-    if not result:
-        raise HTTPException(404, "Analysis result not found")
+        return AnalysisResult(**result)
+    else:
+        # Query database for results
+        job = db.get_job(analysis_id)
 
-    return AnalysisResult(**result)
+        if not job:
+            raise HTTPException(404, "Analysis not found")
+
+        # Verify ownership
+        if job.get("api_key") != api_key:
+            raise HTTPException(403, "Access denied")
+
+        if job["status"] == "processing":
+            raise HTTPException(202, "Analysis still processing")
+
+        if job["status"] == "failed":
+            raise HTTPException(500, f"Analysis failed: {job.get('error_message', 'Unknown error')}")
+
+        # Get result
+        result = db.get_result(analysis_id)
+        if not result:
+            raise HTTPException(404, "Analysis result not found")
+
+        return AnalysisResult(**result)
 
 @app.get("/api/v1/analyze/{analysis_id}/heatmap")
 async def get_heatmap_image(
@@ -515,34 +674,103 @@ async def get_usage_stats(api_key: str = Depends(verify_api_key)):
     usage = db.get_usage_stats(api_key)
     return usage
 
-import base64
-
-class FileUploadRequest(BaseModel):
-    file_data: str  # Base64 encoded file content
-    filename: str
-
 @app.post("/api/v1/upload")
 async def upload_image(
-    request: FileUploadRequest,
+    file: UploadFile = File(...),
     api_key: str = Depends(verify_api_key)
 ):
     """
-    Upload an image file via Base64 encoding and get a URL for analysis.
+    Upload an image file and get a URL for analysis.
     """
     try:
-        # Decode the Base64 string
-        # The input will be a data URL like "data:image/png;base64,iVBORw0KGgo..."
-        header, encoded = request.file_data.split(",", 1)
-        content = base64.b64decode(encoded)
+        # Read file content
+        content = await file.read()
 
         # Process upload
-        result = image_processor.process_upload(content, request.filename)
+        filename = file.filename or "uploaded_file"
+        result = image_processor.process_upload(content, filename)
         return {"url": result["original_url"], "image_id": result["image_id"]}
     except Exception as e:
         logger.error(f"Upload failed: {e}", exc_info=True)
         raise HTTPException(500, f"Upload failed: {str(e)}")
 
 # Background Tasks
+
+async def process_analysis_mock(analysis_id: str, request: AnalysisRequest, user: User):
+    """Mock background task to process analysis for development."""
+    from api.main import db as mock_db
+
+    try:
+        # Update status
+        mock_db.update_job_status(analysis_id, "processing")
+
+        # Mock processing delay
+        await asyncio.sleep(2)
+
+        # Mock image data
+        image_data = {
+            "image_id": str(uuid.uuid4()),
+            "original_url": request.image_url,
+            "processed_url": request.image_url,
+            "width": 1920,
+            "height": 1080,
+            "format": "PNG"
+        }
+
+        # Mock VLM detection result
+        mock_focal_regions = [
+            {"bounding_box": [400, 800, 500, 1000], "attention_weight": 0.95},
+            {"bounding_box": [200, 400, 300, 1200], "attention_weight": 0.8}
+        ]
+
+        # Generate mock heatmap
+        heatmap_url = f"/mock-heatmap-{analysis_id}.png"
+
+        # Convert focal regions to focal points
+        focal_points = []
+        for region in mock_focal_regions:
+            box = region['bounding_box']
+            y_center = (box[0] + box[2]) / 2
+            x_center = (box[1] + box[3]) / 2
+            focal_points.append([int(y_center), int(x_center)])
+
+        # Mock element scores
+        element_scores = []
+        for i, region in enumerate(mock_focal_regions):
+            element_scores.append({
+                "id": f"region_{i+1}",
+                "type": "focal_region",
+                "bounding_box": region['bounding_box'],
+                "importance_score": int(region['attention_weight'] * 100),
+                "is_interactive": True,
+                "visual_prominence": 8,
+                "estimated_attention_weight": region['attention_weight'],
+                "description": f"Focal region {i+1}",
+                "attention_score": int(region['attention_weight'] * 100)
+            })
+
+        # Mock scan path, metrics
+        scan_path = focal_points
+        metrics = {"average_attention": 0.6, "attention_dispersion": 0.3, "above_fold_attention": 0.7}
+
+        # Save results
+        result_data = {
+            "analysis_id": analysis_id,
+            "status": "completed",
+            "heatmap_url": heatmap_url,
+            "element_scores": element_scores,
+            "focal_points": focal_points,
+            "scan_path": scan_path,
+            "metrics": metrics,
+            "processing_time_ms": 2000,
+            "created_at": datetime.now()
+        }
+
+        mock_db.save_result(analysis_id, result_data)
+        mock_db.update_job_status(analysis_id, "completed")
+
+    except Exception as e:
+        mock_db.update_job_status(analysis_id, "failed", str(e))
 
 async def process_analysis(analysis_id: str, request: AnalysisRequest, user: User, db: Session):
     logger.info(">>>> Entering process_analysis background task.")
@@ -729,4 +957,4 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(socket_app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -2,16 +2,27 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 import os
-from dotenv import load_dotenv
-
-# Load environment variables
-load_dotenv()
 
 # Database configuration
-DATABASE_URL = os.getenv("DATABASE_URL")
-if not DATABASE_URL:
-    # Fallback for development
-    DATABASE_URL = f"postgresql://{os.getenv('POSTGRES_USER', 'postgres')}:{os.getenv('POSTGRES_PASSWORD', 'postgres')}@{os.getenv('POSTGRES_HOST', 'localhost')}:{os.getenv('POSTGRES_PORT', '5434')}/{os.getenv('POSTGRES_DB', 'gaze-map')}"
+# Explicitly set the correct values for Docker environment
+ENVIRONMENT = os.environ.get("ENVIRONMENT", "dev")
+
+if ENVIRONMENT == "docker":
+    # In Docker environment, use PostgreSQL
+    DATABASE_URL = "postgresql://postgres:postgres@db:5432/gaze-map"
+elif ENVIRONMENT == "dev":
+    # In dev environment, use SQLite for local development
+    DATABASE_URL = "sqlite:///./dev.db"
+else:
+    # Load environment variables only if not in Docker environment
+    from dotenv import load_dotenv
+    load_dotenv()
+
+    # For development, use DATABASE_URL if provided, otherwise build from components
+    DATABASE_URL = os.getenv("DATABASE_URL")
+    if not DATABASE_URL:
+        # Fallback for development
+        DATABASE_URL = f"postgresql://{os.getenv('POSTGRES_USER', 'postgres')}:{os.getenv('POSTGRES_PASSWORD', 'postgres')}@{os.getenv('POSTGRES_HOST', 'localhost')}:{os.getenv('POSTGRES_PORT', '5434')}/{os.getenv('POSTGRES_DB', 'gaze-map')}"
 
 # Create engine
 engine = create_engine(

@@ -63,20 +63,30 @@ async def create_project(
     db: Session = Depends(get_db)
 ):
     """Create a new project."""
-    project = Project(
-        id=str(uuid.uuid4()),
-        name=request.name,
-        description=request.description,
-        owner_id=user.id,
-        is_public=request.is_public,
-        settings={}
-    )
+    # Use mock database for now
+    from api.main import db as mock_db
+    project_id = mock_db.create_project({
+        "name": request.name,
+        "description": request.description,
+        "owner_id": user.id,
+        "is_public": request.is_public,
+        "settings": {}
+    })
 
-    db.add(project)
-    db.commit()
-    db.refresh(project)
-
-    return ProjectResponse.from_orm(project)
+    project_data = mock_db.get_project(project_id)
+    if project_data:
+        return ProjectResponse(
+            id=project_data["id"],
+            name=project_data["name"],
+            description=project_data["description"],
+            owner_id=project_data["owner_id"],
+            is_public=project_data["is_public"],
+            created_at=project_data["created_at"],
+            updated_at=project_data["updated_at"],
+            version_count=0
+        )
+    else:
+        raise HTTPException(500, "Failed to create project")
 
 @router.get("/", response_model=List[ProjectResponse])
 async def list_projects(
@@ -84,17 +94,19 @@ async def list_projects(
     db: Session = Depends(get_db)
 ):
     """List all projects for the current user."""
-    projects = db.query(Project).filter(Project.owner_id == user.id).all()
+    # Use mock database for now
+    from api.main import db as mock_db
+    projects = mock_db.get_projects(user.id)
     return [
         ProjectResponse(
-            id=p.id,
-            name=p.name,
-            description=p.description,
-            owner_id=p.owner_id,
-            is_public=p.is_public,
-            created_at=p.created_at,
-            updated_at=p.updated_at,
-            version_count=len(p.versions)
+            id=p["id"],
+            name=p["name"],
+            description=p["description"],
+            owner_id=p["owner_id"],
+            is_public=p["is_public"],
+            created_at=p["created_at"],
+            updated_at=p["updated_at"],
+            version_count=len(p.get("versions", []))
         )
         for p in projects
     ]
@@ -106,22 +118,24 @@ async def get_project(
     db: Session = Depends(get_db)
 ):
     """Get a specific project by ID."""
-    project = db.query(Project).filter(Project.id == project_id).first()
+    # Use mock database for now
+    from api.main import db as mock_db
+    project = mock_db.get_project(project_id)
     if not project:
         raise HTTPException(404, "Project not found")
 
-    if project.owner_id != user.id:
+    if project["owner_id"] != user.id:
         raise HTTPException(403, "Access denied")
 
     return ProjectResponse(
-        id=project.id,
-        name=project.name,
-        description=project.description,
-        owner_id=project.owner_id,
-        is_public=project.is_public,
-        created_at=project.created_at,
-        updated_at=project.updated_at,
-        version_count=len(project.versions)
+        id=project["id"],
+        name=project["name"],
+        description=project["description"],
+        owner_id=project["owner_id"],
+        is_public=project["is_public"],
+        created_at=project["created_at"],
+        updated_at=project["updated_at"],
+        version_count=len(project.get("versions", []))
     )
 
 @router.put("/{project_id}", response_model=ProjectResponse)
@@ -185,45 +199,46 @@ async def create_version(
     db: Session = Depends(get_db)
 ):
     """Create a new version for a project."""
-    project = db.query(Project).filter(Project.id == project_id).first()
+    # Use mock database for now
+    from api.main import db as mock_db
+    project = mock_db.get_project(project_id)
     if not project:
         raise HTTPException(404, "Project not found")
 
-    if project.owner_id != user.id:
+    if project["owner_id"] != user.id:
         raise HTTPException(403, "Access denied")
 
-    version = DesignVersion(
-        id=str(uuid.uuid4()),
-        project_id=project_id,
-        name=request.name,
-        description=request.description,
-        image_url=request.image_url,
-        thumbnail_url=None,  # Will be generated later
-        analysis_id=None,  # Will be set when analysis is run
-        created_by=user.id,
-        parent_version_id=request.parent_version_id,
-        branch_name=request.branch_name,
-        tags=request.tags
-    )
+    version_id = mock_db.create_version({
+        "project_id": project_id,
+        "name": request.name,
+        "description": request.description,
+        "image_url": request.image_url,
+        "thumbnail_url": None,  # Will be generated later
+        "analysis_id": None,  # Will be set when analysis is run
+        "created_by": user.id,
+        "parent_version_id": request.parent_version_id,
+        "branch_name": request.branch_name,
+        "tags": request.tags
+    })
 
-    db.add(version)
-    db.commit()
-    db.refresh(version)
-
-    return VersionResponse(
-        id=version.id,
-        project_id=version.project_id,
-        name=version.name,
-        description=version.description,
-        image_url=version.image_url,
-        thumbnail_url=version.thumbnail_url,
-        analysis_id=version.analysis_id,
-        created_by=version.created_by,
-        parent_version_id=version.parent_version_id,
-        branch_name=version.branch_name,
-        tags=version.tags,
-        created_at=version.created_at
-    )
+    version_data = mock_db.get_version(version_id)
+    if version_data:
+        return VersionResponse(
+            id=version_data["id"],
+            project_id=version_data["project_id"],
+            name=version_data["name"],
+            description=version_data["description"],
+            image_url=version_data["image_url"],
+            thumbnail_url=version_data["thumbnail_url"],
+            analysis_id=version_data["analysis_id"],
+            created_by=version_data["created_by"],
+            parent_version_id=version_data["parent_version_id"],
+            branch_name=version_data["branch_name"],
+            tags=version_data["tags"],
+            created_at=version_data["created_at"]
+        )
+    else:
+        raise HTTPException(500, "Failed to create version")
 
 @router.get("/{project_id}/versions", response_model=List[VersionResponse])
 async def list_versions(
@@ -232,28 +247,30 @@ async def list_versions(
     db: Session = Depends(get_db)
 ):
     """List all versions for a project."""
-    project = db.query(Project).filter(Project.id == project_id).first()
+    # Use mock database for now
+    from api.main import db as mock_db
+    project = mock_db.get_project(project_id)
     if not project:
         raise HTTPException(404, "Project not found")
 
-    if project.owner_id != user.id:
+    if project["owner_id"] != user.id:
         raise HTTPException(403, "Access denied")
 
-    versions = db.query(DesignVersion).filter(DesignVersion.project_id == project_id).all()
+    versions = mock_db.get_versions(project_id)
     return [
         VersionResponse(
-            id=v.id,
-            project_id=v.project_id,
-            name=v.name,
-            description=v.description,
-            image_url=v.image_url,
-            thumbnail_url=v.thumbnail_url,
-            analysis_id=v.analysis_id,
-            created_by=v.created_by,
-            parent_version_id=v.parent_version_id,
-            branch_name=v.branch_name,
-            tags=v.tags,
-            created_at=v.created_at
+            id=v["id"],
+            project_id=v["project_id"],
+            name=v["name"],
+            description=v["description"],
+            image_url=v["image_url"],
+            thumbnail_url=v["thumbnail_url"],
+            analysis_id=v["analysis_id"],
+            created_by=v["created_by"],
+            parent_version_id=v["parent_version_id"],
+            branch_name=v["branch_name"],
+            tags=v["tags"],
+            created_at=v["created_at"]
         )
         for v in versions
     ]

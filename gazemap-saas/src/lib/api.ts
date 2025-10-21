@@ -251,6 +251,18 @@ export async function compareVersions(projectId: string, versionAId: string, ver
 }
 
 function getApiKey(): string {
-  // TODO: Get from session/localStorage
-  return localStorage.getItem('api_key') || ''
+  // For development, use a default API key
+  // In production, this should come from user authentication
+  const storedKey = localStorage.getItem('api_key')
+  if (storedKey) return storedKey
+
+  // Default development key - in production this should be properly managed
+  const defaultKey = 'dev_api_key_123'
+  localStorage.setItem('api_key', defaultKey)
+  return defaultKey
+}
+
+// Function to set API key (for future authentication system)
+export function setApiKey(apiKey: string): void {
+  localStorage.setItem('api_key', apiKey)
 }

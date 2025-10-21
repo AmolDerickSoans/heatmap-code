@@ -28,12 +28,15 @@ export function Canvas({ imageUrl, analysisData, className = '', onCanvasClick }
       setImage(img)
     }
 
-    // Use provided imageUrl, or try to get from analysis data
-    const imageSrc = imageUrl || analysisData?.heatmap_url
+    // Priority: provided imageUrl > analysis original image > heatmap as fallback
+    const imageSrc = imageUrl ||
+                    (analysisData ? `/api/placeholder/original/${analysisData.analysis_id}` : undefined) ||
+                    analysisData?.heatmap_url
+
     if (imageSrc) {
       img.src = imageSrc
     }
-  }, [imageUrl, analysisData?.heatmap_url])
+  }, [imageUrl, analysisData])
 
   // Handle canvas resize and redraw
   const redrawCanvas = useCallback(() => {
@@ -63,8 +66,25 @@ export function Canvas({ imageUrl, analysisData, className = '', onCanvasClick }
     // Draw image
     ctx.drawImage(image, 0, 0)
 
-    // Draw analysis overlays if available
-    if (analysisData) {
+    // Draw heatmap overlay if available and enabled
+    if (analysisData?.heatmap_url && canvas.showHeatmap && canvas.heatmapOpacity > 0) {
+      const heatmapImg = new Image()
+      heatmapImg.crossOrigin = 'anonymous'
+      heatmapImg.onload = () => {
+        ctx.save()
+        ctx.globalAlpha = canvas.heatmapOpacity
+        ctx.drawImage(heatmapImg, 0, 0, image.width, image.height)
+        ctx.globalAlpha = 1.0
+        ctx.restore()
+
+        // Draw analysis overlays on top of heatmap
+        if (analysisData) {
+          drawAnalysisOverlays(ctx, analysisData, image.width, image.height)
+        }
+      }
+      heatmapImg.src = analysisData.heatmap_url
+    } else if (analysisData) {
+      // Draw analysis overlays without heatmap
       drawAnalysisOverlays(ctx, analysisData, image.width, image.height)
     }
 
@@ -206,12 +226,26 @@ export function Canvas({ imageUrl, analysisData, className = '', onCanvasClick }
   }
 
   const handleClick = (e: React.MouseEvent) => {
-    if (canvas.tool === 'comment' && onCanvasClick) {
+    if (canvas.tool === 'comment' && onCanvasClick && image) {
       const rect = canvasRef.current?.getBoundingClientRect()
       if (rect) {
-        const x = e.clientX - rect.left
-        const y = e.clientY - rect.top
-        onCanvasClick(x, y)
+        // Get mouse position relative to canvas
+        const mouseX = e.clientX - rect.left
+        const mouseY = e.clientY - rect.top
+
+        // Reverse the transformation to get image coordinates
+        const canvasCenterX = rect.width / 2
+        const canvasCenterY = rect.height / 2
+
+        // Account for pan and zoom
+        const imageX = (mouseX - canvasCenterX - canvas.panX) / canvas.zoom + image.width / 2
+        const imageY = (mouseY - canvasCenterY - canvas.panY) / canvas.zoom + image.height / 2
+
+        // Ensure coordinates are within image bounds
+        const clampedX = Math.max(0, Math.min(image.width, imageX))
+        const clampedY = Math.max(0, Math.min(image.height, imageY))
+
+        onCanvasClick(clampedX, clampedY)
       }
     }
   }

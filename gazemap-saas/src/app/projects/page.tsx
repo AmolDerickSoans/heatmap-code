@@ -130,7 +130,7 @@ export default function ProjectsPage() {
             </div>
 
             <div className="text-sm text-muted-foreground">
-              {filteredProjects.length} of {mockProjects.length} projects
+              {filteredProjects.length} of {projects.length} projects
             </div>
           </div>
         </div>

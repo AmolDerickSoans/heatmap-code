@@ -1,0 +1,51 @@
+
+> gazemap-saas@0.1.0 dev
+> next dev --turbopack
+
+   ▲ Next.js 15.5.5 (Turbopack)
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.1.6:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 928ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 869ms
+[next-auth][warn][NEXTAUTH_URL] 
+https://next-auth.js.org/warnings#nextauth_url
+[next-auth][error][JWT_SESSION_ERROR] 
+https://next-auth.js.org/errors#jwt_session_error decryption operation failed {
+  message: 'decryption operation failed',
+  stack: 'JWEDecryptionFailed: decryption operation failed\n' +
+    '    at gcmDecrypt (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_jose_dist_node_cjs_bd88468e._.js:734:15)\n' +
+    '    at decrypt (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_jose_dist_node_cjs_bd88468e._.js:757:20)\n' +
+    '    at flattenedDecrypt (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_jose_dist_node_cjs_bd88468e._.js:2254:52)\n' +
+    '    at async compactDecrypt (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_jose_dist_node_cjs_bd88468e._.js:2308:23)\n' +
+    '    at async jwtDecrypt (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_jose_dist_node_cjs_bd88468e._.js:3770:23)\n' +
+    '    at async Object.decode (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next-auth_f3001804._.js:725:25)\n' +
+    '    at async Object.session (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next-auth_f3001804._.js:2009:34)\n' +
+    '    at async AuthHandler (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next-auth_f3001804._.js:3155:37)\n' +
+    '    at async NextAuthRouteHandler (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next-auth_f3001804._.js:3460:30)\n' +
+    '    at async NextAuth._args$ (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next-auth_f3001804._.js:3495:24)\n' +
+    '    at async AppRouteRouteModule.do (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.dev.js:5:38696)\n' +
+    '    at async AppRouteRouteModule.handle (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.dev.js:5:45978)\n' +
+    '    at async responseGenerator (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next_026b9b19._.js:10852:38)\n' +
+    '    at async AppRouteRouteModule.handleResponse (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.dev.js:1:187643)\n' +
+    '    at async handleResponse (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next_026b9b19._.js:10914:32)\n' +
+    '    at async handler (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/.next/server/chunks/node_modules_next_026b9b19._.js:10966:13)\n' +
+    '    at async DevServer.renderToResponseWithComponentsImpl (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/base-server.js:1422:9)\n' +
+    '    at async DevServer.renderPageComponent (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/base-server.js:1474:24)\n' +
+    '    at async DevServer.renderToResponseImpl (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/base-server.js:1514:32)\n' +
+    '    at async DevServer.pipeImpl (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/base-server.js:1025:25)\n' +
+    '    at async NextNodeServer.handleCatchallRenderRequest (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/next-server.js:393:17)\n' +
+    '    at async DevServer.handleRequestImpl (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/base-server.js:916:17)\n' +
+    '    at async /Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/dev/next-dev-server.js:399:20\n' +
+    '    at async Span.traceAsyncFn (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/trace/trace.js:157:20)\n' +
+    '    at async DevServer.handleRequest (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/dev/next-dev-server.js:395:24)\n' +
+    '    at async invokeRender (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/lib/router-server.js:240:21)\n' +
+    '    at async handleRequest (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/lib/router-server.js:437:24)\n' +
+    '    at async requestHandlerImpl (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/lib/router-server.js:485:13)\n' +
+    '    at async Server.requestListener (/Users/amoldericksoans/Documents/heatmap-code/gazemap-saas/node_modules/next/dist/server/lib/start-server.js:226:13)',
+  name: 'JWEDecryptionFailed'
+}
+ GET /api/auth/session 200 in 1777ms

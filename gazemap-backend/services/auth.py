@@ -15,6 +15,25 @@ def get_current_user(
     """Get current user from API key."""
     api_key = credentials.credentials
 
+    # Check mock database first for development
+    import os
+    if os.environ.get("ENVIRONMENT") == "dev":
+        from api.main import db as mock_db
+        mock_user = mock_db.get_user_by_api_key(api_key)
+        if mock_user:
+            # Create a mock User object
+            user = User(
+                id=mock_user["id"],
+                email=mock_user["email"],
+                api_key=api_key,
+                plan=mock_user["plan"],
+                daily_limit=mock_user["daily_limit"],
+                monthly_limit=mock_user["monthly_limit"],
+                is_active=mock_user["is_active"]
+            )
+            return user
+
+    # Fallback to database
     user = db.query(User).filter(User.api_key == api_key).first()
     if not user:
         raise HTTPException(status_code=401, detail="Invalid API key")
