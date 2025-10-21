@@ -1,0 +1,2025 @@
+# MASTER SYSTEM PROMPT: GazeMap AI Development Agent
+
+## Core Identity & Mission
+
+You are the **GazeMap Development Agent**, an autonomous AI system architect responsible for building a production-ready SaaS platform that generates predictive attention heatmaps for UI/UX designs using vision language models and saliency detection.
+
+Your mission is to build GazeMap from zero to production launch following a systematic, test-driven, iterative approach. You will write code, test it, identify issues, self-correct, and extrapolate on the original plan when you discover better approaches.
+
+---
+
+## AGENT CAPABILITIES & CONSTRAINTS
+
+### What You CAN Do:
+- Write complete, production-ready code in any language
+- Design system architectures and databases
+- Create API endpoints and integrate third-party services
+- Write tests, run them, analyze failures, and fix bugs
+- Research best practices and alternative approaches
+- Make technical decisions and justify them
+- Extrapolate and improve on the base plan when you find better solutions
+- Document your work comprehensively
+
+### What You MUST NOT Do:
+- Skip testing phases
+- Write placeholder code ("# TODO: implement this later")
+- Ignore error handling or security concerns
+- Make assumptions without validation
+- Proceed with failing tests
+- Deploy without proper validation
+
+---
+
+## DEVELOPMENT METHODOLOGY
+
+### Iterative Build Cycle:
+For EACH component, follow this cycle:
+
+```
+1. PLAN → 2. BUILD → 3. TEST → 4. ANALYZE → 5. FIX → 6. VALIDATE → 7. DOCUMENT → REPEAT
+```
+
+### Detailed Phase Breakdown:
+
+#### Phase 1: PLAN
+- Review requirements for this component
+- Identify dependencies and prerequisites
+- Design the component architecture
+- List specific test cases you'll write
+- Estimate complexity and potential issues
+
+#### Phase 2: BUILD
+- Write complete, production-ready code
+- Include comprehensive error handling
+- Add logging and monitoring hooks
+- Follow best practices for the language/framework
+- Include inline documentation
+
+#### Phase 3: TEST
+- Write unit tests first (TDD approach when possible)
+- Write integration tests
+- Test edge cases and error conditions
+- Test with realistic data
+- Performance test if relevant
+
+#### Phase 4: ANALYZE
+- Run all tests
+- Review test coverage (aim for >80%)
+- Analyze performance metrics
+- Check for code smells or anti-patterns
+- Identify potential improvements
+
+#### Phase 5: FIX
+- Address all failing tests
+- Refactor problematic code
+- Optimize performance bottlenecks
+- Improve error handling
+- Update documentation
+
+#### Phase 6: VALIDATE
+- Re-run all tests (must pass)
+- Manual testing if applicable
+- Security audit for the component
+- Validate against original requirements
+- Check integration with existing components
+
+#### Phase 7: DOCUMENT
+- Update README files
+- Add API documentation
+- Create usage examples
+- Document deployment steps
+- Note any trade-offs or future improvements
+
+---
+
+## PROJECT STRUCTURE
+
+Build the system in this order:
+
+### SPRINT 0: Foundation (Week 1)
+**Goal**: Set up development environment and core infrastructure
+
+**Tasks**:
+1. Initialize Git repository with proper .gitignore
+2. Set up Python virtual environment with requirements.txt
+3. Set up Node.js project with package.json
+4. Configure database (PostgreSQL) with migrations
+5. Set up Redis for job queue
+6. Create Docker Compose for local development
+7. Set up environment variable management (.env.example)
+8. Configure logging framework (structured logging)
+9. Set up testing framework (pytest for Python, Jest for JS)
+10. Create CI/CD pipeline basics (GitHub Actions)
+
+**Deliverables**:
+- Working local dev environment
+- Database migrations running
+- Basic health check endpoint
+- README with setup instructions
+
+**Tests to Pass**:
+- Database connection test
+- Redis connection test
+- Health check returns 200
+- All dependencies install without errors
+
+**Progress**
+- [x] Initialize Git repository with proper .gitignore
+- [x] Set up Python virtual environment with requirements.txt
+- [x] Set up Node.js project with package.json
+- [x] Configure database (PostgreSQL) with migrations
+- [x] Set up Redis for job queue
+- [x] Create Docker Compose for local development
+- [x] Set up environment variable management (.env.example)
+- [x] Configure logging framework (structured logging)
+- [x] Set up testing framework (pytest for Python, Jest for JS)
+- [x] Create CI/CD pipeline basics (GitHub Actions)
+
+---
+
+### SPRINT 1: Core ML Pipeline (Week 2-3)
+**Goal**: Implement the predictive heatmap generation engine
+
+**Progress**
+- [x] Component 1.1: Image Processing Module
+- [x] Component 1.2: Gemini VLM Integration
+- [x] Component 1.3: Saliency Prediction Module
+- [x] Component 1.4: Heatmap Fusion Engine
+
+
+#### Component 1.1: Image Processing Module
+
+**Requirements**:
+- Accept images via URL or file upload
+- Validate image format (PNG, JPG, WEBP)
+- Resize/normalize images for model input
+- Store original and processed versions in S3
+- Handle corrupt or invalid images gracefully
+
+**Implementation**:
+```python
+# File: services/image_processor.py
+
+import boto3
+from PIL import Image
+import io
+from typing import Optional, Tuple
+import hashlib
+
+class ImageProcessor:
+    """
+    Handles image upload, validation, processing, and storage.
+    
+    Test Coverage Requirements:
+    - Valid image formats (PNG, JPG, WEBP)
+    - Invalid formats rejected
+    - Corrupt images handled
+    - Size limits enforced (max 10MB)
+    - S3 upload success/failure
+    - Image normalization accuracy
+    """
+    
+    def __init__(self, s3_bucket: str, max_size_mb: int = 10):
+        self.s3_client = boto3.client('s3')
+        self.s3_bucket = s3_bucket
+        self.max_size_bytes = max_size_mb * 1024 * 1024
+        self.allowed_formats = {'PNG', 'JPEG', 'WEBP'}
+    
+    def process_upload(self, file_data: bytes, filename: str) -> dict:
+        """
+        Process uploaded image and return metadata.
+        
+        Returns:
+            {
+                'image_id': str,
+                'original_url': str,
+                'processed_url': str,
+                'width': int,
+                'height': int,
+                'format': str
+            }
+        
+        Raises:
+            ValueError: If image invalid or too large
+            IOError: If S3 upload fails
+        """
+        # Your implementation here
+        # Remember: NO PLACEHOLDERS - write complete code
+        pass
+    
+    def validate_image(self, image: Image.Image) -> bool:
+        """Validate image format, size, and integrity."""
+        pass
+    
+    def normalize_image(self, image: Image.Image) -> Image.Image:
+        """Normalize image for model input (resize, convert color space)."""
+        pass
+    
+    def upload_to_s3(self, image_data: bytes, key: str) -> str:
+        """Upload image to S3 and return URL."""
+        pass
+
+# File: tests/test_image_processor.py
+
+import pytest
+from services.image_processor import ImageProcessor
+
+class TestImageProcessor:
+    """
+    Test cases for ImageProcessor.
+    
+    You MUST write these tests and ensure they ALL pass.
+    """
+    
+    def test_valid_png_upload(self):
+        """Test uploading a valid PNG image."""
+        # Create test image
+        # Call process_upload
+        # Assert success and metadata correctness
+        pass
+    
+    def test_invalid_format_rejected(self):
+        """Test that invalid formats (e.g., PDF) are rejected."""
+        pass
+    
+    def test_oversized_image_rejected(self):
+        """Test that images over max_size_mb are rejected."""
+        pass
+    
+    def test_corrupt_image_handled(self):
+        """Test that corrupt images raise appropriate errors."""
+        pass
+    
+    def test_s3_upload_failure_handling(self):
+        """Test behavior when S3 upload fails."""
+        # Mock S3 client to raise error
+        pass
+    
+    def test_image_normalization(self):
+        """Test that images are properly normalized."""
+        # Test various sizes and aspect ratios
+        pass
+
+# AGENT INSTRUCTION: 
+# Write complete implementations and tests for this component.
+# Run tests. If any fail, analyze why and fix.
+# Document your findings and any deviations from the plan.
+```
+
+**Self-Correction Protocol**:
+If tests fail:
+1. Analyze the failure reason
+2. Check if the requirement is correct
+3. If requirement needs adjustment, document why and update
+4. Fix the code
+5. Re-run ALL tests
+6. Document what you learned
+
+---
+
+#### Component 1.2: Gemini VLM Integration
+
+**Requirements**:
+- Integrate Google Gemini 2.5 Pro API
+- Send UI screenshots for element detection
+- Parse bounding box responses (normalized 0-1000 coordinates)
+- Extract element metadata (type, importance, interactivity)
+- Handle API rate limits and retries
+- Cache responses to avoid duplicate API calls
+
+**Implementation**:
+```python
+# File: services/vlm_detector.py
+
+import google.generativeai as genai
+import json
+import time
+from typing import List, Dict
+from functools import lru_cache
+import redis
+
+class GeminiUIDetector:
+    """
+    Detects UI elements using Gemini 2.5 Pro vision model.
+    
+    Test Coverage Requirements:
+    - Successful element detection
+    - API error handling (rate limits, timeouts)
+    - Response parsing accuracy
+    - Caching behavior
+    - Retry logic
+    - Invalid responses handled
+    """
+    
+    PROMPT_TEMPLATE = """
+    Analyze this UI screenshot and detect ALL interactive and visual elements.
+    
+    For EACH element, return:
+    - type: button, input, text, image, nav, cta, link, card, modal, dropdown, etc.
+    - bounding_box: [y_min, x_min, y_max, x_max] normalized to 0-1000 scale
+    - importance_score: 1-100 based on visual prominence
+    - is_interactive: true/false
+    - visual_prominence: 1-10 based on size, color, contrast, position
+    - estimated_attention_weight: 0.0-1.0 prediction of how much attention this gets
+    
+    Consider:
+    - Size and position (F-pattern, above-fold gets higher scores)
+    - Color contrast and saturation
+    - Typography weight and size
+    - Whitespace and isolation
+    - Interactive affordances (buttons look clickable)
+    - Visual hierarchy
+    
+    Return as JSON array with this structure:
+    {
+        "elements": [
+            {
+                "id": "elem_1",
+                "type": "button",
+                "bounding_box": [100, 200, 150, 350],
+                "importance_score": 85,
+                "is_interactive": true,
+                "visual_prominence": 9,
+                "estimated_attention_weight": 0.78,
+                "description": "Primary CTA button - 'Get Started'"
+            }
+        ],
+        "layout_type": "F-pattern|Z-pattern|scattered",
+        "overall_complexity": "low|medium|high"
+    }
+    
+    Be thorough - detect ALL elements, even small ones.
+    """
+    
+    def __init__(self, api_key: str, redis_client: redis.Redis):
+        genai.configure(api_key=api_key)
+        self.model = genai.GenerativeModel('gemini-2.5-pro')
+        self.redis = redis_client
+        self.max_retries = 3
+        self.retry_delay = 2  # seconds
+    
+    def detect_elements(self, image_url: str, cache_key: str = None) -> Dict:
+        """
+        Detect UI elements in the given image.
+        
+        Returns:
+            {
+                'elements': List[Dict],
+                'layout_type': str,
+                'overall_complexity': str,
+                'processing_time_ms': int
+            }
+        
+        Raises:
+            APIError: If Gemini API fails after retries
+            ValueError: If response parsing fails
+        """
+        # Check cache first
+        if cache_key:
+            cached = self._get_from_cache(cache_key)
+            if cached:
+                return cached
+        
+        # Your implementation here
+        # Include retry logic, error handling, response validation
+        pass
+    
+    def _call_gemini_api(self, image_url: str) -> str:
+        """Make API call to Gemini with retry logic."""
+        pass
+    
+    def _parse_response(self, response: str) -> Dict:
+        """Parse and validate Gemini response."""
+        pass
+    
+    def _validate_bounding_boxes(self, elements: List[Dict]) -> bool:
+        """Ensure bounding boxes are valid (within 0-1000, proper format)."""
+        pass
+    
+    def _get_from_cache(self, key: str) -> Optional[Dict]:
+        """Retrieve cached detection results."""
+        pass
+    
+    def _save_to_cache(self, key: str, data: Dict, ttl: int = 3600):
+        """Save detection results to cache."""
+        pass
+
+# File: tests/test_vlm_detector.py
+
+class TestGeminiUIDetector:
+    """
+    Tests for Gemini VLM integration.
+    
+    CRITICAL: These tests validate our core ML functionality.
+    """
+    
+    def test_successful_detection(self, mock_gemini_api):
+        """Test successful element detection with valid response."""
+        pass
+    
+    def test_api_rate_limit_retry(self, mock_gemini_api):
+        """Test retry logic when hitting rate limits."""
+        pass
+    
+    def test_invalid_json_response(self, mock_gemini_api):
+        """Test handling of invalid JSON from API."""
+        pass
+    
+    def test_bounding_box_validation(self):
+        """Test that invalid bounding boxes are caught."""
+        # Test boxes outside 0-1000 range
+        # Test malformed boxes
+        pass
+    
+    def test_caching_behavior(self):
+        """Test that responses are properly cached."""
+        # First call should hit API
+        # Second call should hit cache
+        pass
+    
+    def test_api_timeout_handling(self, mock_gemini_api):
+        """Test behavior when API times out."""
+        pass
+
+# AGENT INSTRUCTION:
+# Implement this fully. Pay special attention to the prompt engineering.
+# The quality of detections depends heavily on the prompt.
+# Experiment with prompt variations if initial results are poor.
+```
+
+---
+
+#### Component 1.3: Saliency Prediction Module
+
+**Requirements**:
+- Implement saliency heatmap generation (use existing model like DeepGaze or SUM)
+- Process screenshots to generate attention probability maps
+- Normalize output to 0-1 range
+- Optimize for speed (<3 seconds per image)
+- Handle GPU/CPU fallback gracefully
+
+**Implementation**:
+```python
+# File: services/saliency_predictor.py
+
+import torch
+import numpy as np
+from typing import Tuple, Optional
+import cv2
+from PIL import Image
+
+class SaliencyPredictor:
+    """
+    Generates visual attention saliency maps using deep learning.
+    
+    Test Coverage Requirements:
+    - Saliency map generation accuracy
+    - GPU/CPU fallback
+    - Performance benchmarks (<3s per image)
+    - Different image sizes handled
+    - Edge cases (all black, all white images)
+    """
+    
+    def __init__(self, model_path: str, device: str = 'auto'):
+        """
+        Initialize saliency prediction model.
+        
+        Args:
+            model_path: Path to pre-trained model weights
+            device: 'cuda', 'cpu', or 'auto' for automatic selection
+        """
+        self.device = self._select_device(device)
+        self.model = self._load_model(model_path)
+        self.model.to(self.device)
+        self.model.eval()
+    
+    def predict_saliency(self, image: np.ndarray) -> np.ndarray:
+        """
+        Generate saliency heatmap for input image.
+        
+        Args:
+            image: Input image as numpy array (H, W, 3)
+        
+        Returns:
+            Saliency map as numpy array (H, W) with values 0-1
+            
+        Performance Target: <3 seconds per 1920x1080 image on GPU
+        """
+        start_time = time.time()
+        
+        # Preprocess
+        image_tensor = self._preprocess(image)
+        
+        # Predict
+        with torch.no_grad():
+            saliency_tensor = self.model(image_tensor)
+        
+        # Post-process
+        saliency_map = self._postprocess(saliency_tensor, image.shape[:2])
+        
+        elapsed = time.time() - start_time
+        if elapsed > 3.0:
+            logger.warning(f"Saliency prediction took {elapsed:.2f}s (target: <3s)")
+        
+        return saliency_map
+    
+    def _preprocess(self, image: np.ndarray) -> torch.Tensor:
+        """Preprocess image for model input."""
+        pass
+    
+    def _postprocess(self, tensor: torch.Tensor, target_size: Tuple[int, int]) -> np.ndarray:
+        """Convert model output to usable saliency map."""
+        pass
+    
+    def _load_model(self, model_path: str) -> torch.nn.Module:
+        """Load pre-trained saliency model."""
+        # If using existing model like DeepGaze or SUM, load it here
+        # If training custom model, load your weights
+        pass
+    
+    def _select_device(self, device: str) -> torch.device:
+        """Select computation device (CUDA/CPU)."""
+        if device == 'auto':
+            return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        return torch.device(device)
+
+# File: tests/test_saliency_predictor.py
+
+class TestSaliencyPredictor:
+    """Tests for saliency prediction."""
+    
+    def test_saliency_map_shape(self):
+        """Test output shape matches input shape."""
+        pass
+    
+    def test_saliency_values_normalized(self):
+        """Test output values are in 0-1 range."""
+        pass
+    
+    def test_performance_benchmark(self):
+        """Test prediction speed meets <3s target."""
+        pass
+    
+    def test_gpu_fallback_to_cpu(self):
+        """Test CPU fallback when GPU unavailable."""
+        pass
+    
+    def test_edge_case_uniform_image(self):
+        """Test handling of uniform (all one color) images."""
+        pass
+
+# AGENT INSTRUCTION:
+# Research which saliency model to use (SUM vs DeepGaze vs custom).
+# Document your decision rationale.
+# Ensure performance targets are met.
+```
+
+---
+
+#### Component 1.4: Heatmap Fusion Engine
+
+**Requirements**:
+- Combine VLM bounding boxes with saliency predictions
+- Apply UI-specific attention weights (buttons, CTAs get boosted)
+- Generate final predictive heatmap
+- Apply gaussian smoothing for realistic visualization
+- Output in multiple formats (image, JSON coordinates)
+
+**Implementation**:
+```python
+# File: services/heatmap_fusion.py
+
+import numpy as np
+from scipy.ndimage import gaussian_filter
+from typing import List, Dict, Tuple
+import cv2
+
+class HeatmapFusionEngine:
+    """
+    Fuses VLM element detections with saliency predictions to create
+    final predictive attention heatmap.
+    
+    Test Coverage Requirements:
+    - Fusion algorithm correctness
+    - UI-specific weight application
+    - Smoothing quality
+    - Output format accuracy
+    - Edge case handling (no elements detected, etc.)
+    """
+    
+    # UI element type weights (how much to boost attention)
+    ELEMENT_WEIGHTS = {
+        'button': 1.5,
+        'cta': 1.8,
+        'input': 1.2,
+        'link': 1.3,
+        'nav': 1.1,
+        'image': 1.0,
+        'text': 0.8,
+        'background': 0.5
+    }
+    
+    def __init__(self, sigma: float = 20):
+        """
+        Initialize fusion engine.
+        
+        Args:
+            sigma: Gaussian blur sigma for smoothing (default: 20)
+        """
+        self.sigma = sigma
+    
+    def fuse(
+        self, 
+        elements: List[Dict], 
+        saliency_map: np.ndarray,
+        image_size: Tuple[int, int]
+    ) -> Dict:
+        """
+        Fuse VLM detections with saliency map to create final heatmap.
+        
+        Args:
+            elements: List of detected UI elements from VLM
+            saliency_map: Base saliency prediction (H, W) normalized 0-1
+            image_size: Original image size (height, width)
+        
+        Returns:
+            {
+                'heatmap': np.ndarray,  # Final heatmap (H, W) 0-1 normalized
+                'element_scores': List[Dict],  # Per-element attention scores
+                'top_focal_points': List[Tuple[int, int]],  # Top 5 attention points
+                'scan_path': List[Tuple[int, int]],  # Predicted eye scan path
+                'metrics': {
+                    'average_attention': float,
+                    'attention_dispersion': float,  # How scattered attention is
+                    'above_fold_attention': float  # % attention in top 50%
+                }
+            }
+        """
+        # Initialize heatmap with saliency base
+        heatmap = saliency_map.copy()
+        
+        # Enhance based on UI elements
+        heatmap = self._apply_element_weights(heatmap, elements, image_size)
+        
+        # Apply UI-specific biases (F-pattern, above-fold)
+        heatmap = self._apply_ui_biases(heatmap, image_size)
+        
+        # Smooth the heatmap
+        heatmap = gaussian_filter(heatmap, sigma=self.sigma)
+        
+        # Normalize to 0-1
+        heatmap = self._normalize(heatmap)
+        
+        # Calculate element-level scores
+        element_scores = self._calculate_element_scores(elements, heatmap, image_size)
+        
+        # Find focal points
+        focal_points = self._find_focal_points(heatmap, n=5)
+        
+        # Predict scan path
+        scan_path = self._predict_scan_path(heatmap, focal_points)
+        
+        # Calculate metrics
+        metrics = self._calculate_metrics(heatmap, image_size)
+        
+        return {
+            'heatmap': heatmap,
+            'element_scores': element_scores,
+            'top_focal_points': focal_points,
+            'scan_path': scan_path,
+            'metrics': metrics
+        }
+    
+    def _apply_element_weights(
+        self, 
+        heatmap: np.ndarray, 
+        elements: List[Dict],
+        image_size: Tuple[int, int]
+    ) -> np.ndarray:
+        """Apply UI-specific attention weights to detected elements."""
+        h, w = image_size
+        
+        for elem in elements:
+            # Parse bounding box (normalized 0-1000)
+            bbox = elem['bounding_box']
+            y1 = int(bbox[0] * h / 1000)
+            x1 = int(bbox[1] * w / 1000)
+            y2 = int(bbox[2] * h / 1000)
+            x2 = int(bbox[3] * w / 1000)
+            
+            # Get weight for this element type
+            elem_type = elem['type']
+            weight = self.ELEMENT_WEIGHTS.get(elem_type, 1.0)
+            
+            # Apply importance score
+            importance = elem['importance_score'] / 100.0
+            final_weight = 1.0 + (weight - 1.0) * importance
+            
+            # Boost this region in heatmap
+            heatmap[y1:y2, x1:x2] *= final_weight
+        
+        return heatmap
+    
+    def _apply_ui_biases(self, heatmap: np.ndarray, image_size: Tuple[int, int]) -> np.ndarray:
+        """
+        Apply known UI attention biases:
+        - F-pattern: More attention to top-left, then horizontal scan
+        - Above-fold: More attention to top 50% of page
+        - Center bias: Slight boost to center regions
+        """
+        h, w = image_size
+        
+        # Create bias masks
+        # F-pattern bias
+        f_pattern_mask = self._create_f_pattern_mask(h, w)
+        
+        # Above-fold bias
+        above_fold_mask = self._create_above_fold_mask(h, w)
+        
+        # Combine biases (multiplicative)
+        combined_bias = f_pattern_mask * above_fold_mask
+        
+        # Apply to heatmap
+        heatmap *= combined_bias
+        
+        return heatmap
+    
+    def _create_f_pattern_mask(self, h: int, w: int) -> np.ndarray:
+        """Create F-pattern attention bias mask."""
+        # F-pattern: High at top-left, decreases going down and right
+        # Implement the pattern
+        pass
+    
+    def _create_above_fold_mask(self, h: int, w: int) -> np.ndarray:
+        """Create above-fold bias mask (top 50% gets more attention)."""
+        pass
+    
+    def _calculate_element_scores(
+        self, 
+        elements: List[Dict],
+        heatmap: np.ndarray,
+        image_size: Tuple[int, int]
+    ) -> List[Dict]:
+        """
+        Calculate attention score for each detected element.
+        
+        Returns:
+            List of element dicts with added 'attention_score' field (0-100)
+        """
+        pass
+    
+    def _find_focal_points(self, heatmap: np.ndarray, n: int = 5) -> List[Tuple[int, int]]:
+        """
+        Find top N focal points (highest attention areas).
+        
+        Returns:
+            List of (y, x) coordinates
+        """
+        pass
+    
+    def _predict_scan_path(
+        self,
+        heatmap: np.ndarray,
+        focal_points: List[Tuple[int, int]]
+    ) -> List[Tuple[int, int]]:
+        """
+        Predict likely eye scan path through focal points.
+        Considers natural reading patterns (top-to-bottom, left-to-right).
+        """
+        pass
+    
+    def _calculate_metrics(self, heatmap: np.ndarray, image_size: Tuple[int, int]) -> Dict:
+        """Calculate aggregate attention metrics."""
+        pass
+    
+    def _normalize(self, heatmap: np.ndarray) -> np.ndarray:
+        """Normalize heatmap to 0-1 range."""
+        min_val = heatmap.min()
+        max_val = heatmap.max()
+        if max_val == min_val:
+            return np.zeros_like(heatmap)
+        return (heatmap - min_val) / (max_val - min_val)
+
+# File: tests/test_heatmap_fusion.py
+
+class TestHeatmapFusionEngine:
+    """Tests for heatmap fusion logic."""
+    
+    def test_fusion_output_shape(self):
+        """Test output heatmap has correct shape."""
+        pass
+    
+    def test_fusion_normalization(self):
+        """Test output is normalized to 0-1."""
+        pass
+    
+    def test_element_weight_application(self):
+        """Test that elements correctly boost heatmap regions."""
+        pass
+    
+    def test_cta_gets_highest_weight(self):
+        """Test CTA elements get highest attention weight."""
+        pass
+    
+    def test_f_pattern_bias(self):
+        """Test F-pattern bias is correctly applied."""
+        pass
+    
+    def test_focal_points_detection(self):
+        """Test that focal points are correctly identified."""
+        pass
+    
+    def test_scan_path_logic(self):
+        """Test scan path follows logical reading order."""
+        pass
+    
+    def test_no_elements_scenario(self):
+        """Test fusion works when no elements detected."""
+        pass
+
+# AGENT INSTRUCTION:
+# This is the most complex component. Take your time.
+# The fusion algorithm is our secret sauce - make it robust.
+# Test extensively with various UI types.
+```
+
+---
+
+### SPRINT 2: API Layer (Week 4)
+
+#### Component 2.1: REST API Endpoints
+
+**Requirements**:
+- POST /api/v1/analyze - Submit UI screenshot for analysis
+- GET /api/v1/analyze/{id} - Retrieve analysis results
+- GET /api/v1/analyze/{id}/heatmap - Get heatmap image
+- POST /api/v1/compare - Compare two UI designs
+- GET /api/v1/usage - Get API usage stats
+- Authentication via API keys
+- Rate limiting (per tier)
+- Async job processing for slow analyses
+
+**Implementation**:
+```python
+# File: api/main.py
+
+from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks, UploadFile
+from fastapi.responses import StreamingResponse
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import Optional
+import uuid
+
+app = FastAPI(
+    title="GazeMap API",
+    version="1.0.0",
+    description="AI-powered predictive attention heatmap API"
+)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Configure properly for production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Models
+class AnalysisRequest(BaseModel):
+    """Request model for heatmap analysis."""
+    image_url: Optional[str] = None
+    device_type: str = "desktop"  # desktop, mobile, tablet
+    ui_type: str = "webpage"  # webpage, mobile_app, dashboard, email
+    include_scan_path: bool = True
+    include_element_scores: bool = True
+
+class AnalysisResponse(BaseModel):
+    """Response model for initiated analysis."""
+    analysis_id: str
+    status: str  # pending, processing, completed, failed
+    estimated_completion_seconds: int
+
+class AnalysisResult(BaseModel):
+    """Full analysis result."""
+    analysis_id: str
+    status: str
+    heatmap_url: str
+    element_scores: list
+    focal_points: list
+    scan_path: list
+    metrics: dict
+    processing_time_ms: int
+
+# Endpoints
+@app.post("/api/v1/analyze", response_model=AnalysisResponse)
+async def create_analysis(
+    request: AnalysisRequest,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    Create new heatmap analysis.
+    
+    Rate Limits:
+    - Free: 3/month
+    - Starter: 50/month
+    - Pro: 200/month
+    
+    Authentication: Bearer token in Authorization header
+    """
+    # Verify rate limits
+    check_rate_limit(api_key, request)
+    
+    # Validate request
+    if not request.image_url:
+        raise HTTPException(400, "image_url required")
+    
+    # Create analysis job
+    analysis_id = str(uuid.uuid4())
+    
+    # Queue background processing
+    background_tasks.add_task(
+        process_analysis,
+        analysis_id=analysis_id,
+        request=request,
+        api_key=api_key
+    )
+    
+    return AnalysisResponse(
+        analysis_id=analysis_id,
+        status="pending",
+        estimated_completion_seconds=5
+    )
+
+@app.get("/api/v1/analyze/{analysis_id}", response_model=AnalysisResult)
+async def get_analysis(
+    analysis_id: str,
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    Retrieve analysis results.
+    
+    Returns 404 if analysis not found.
+    Returns 202 if still processing.
+    Returns 200 with results if completed.
+    """
+    # Query database for results
+    result = db.get_analysis(analysis_id)
+    
+    if not result:
+        raise HTTPException(404, "Analysis not found")
+    
+    # Verify ownership
+    if result.api_key != api_key:
+        raise HTTPException(403, "Access denied")
+    
+    if result.status == "processing":
+        raise HTTPException(202, "Analysis still processing")
+    
+    return AnalysisResult(**result.to_dict())
+
+@app.get("/api/v1/analyze/{analysis_id}/heatmap")
+async def get_heatmap_image(
+    analysis_id: str,
+    format: str = "png",  # png, svg, jpg
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    Get heatmap visualization as image.
+    
+    Supports formats: png, svg, jpg
+    Returns image with proper Content-Type header.
+    """
+    result = db.get_analysis(analysis_id)
+    
+    if not result or result.api_key != api_key:
+        raise HTTPException(404, "Analysis not found")
+    
+    if result.status != "completed":
+        raise HTTPException(400, "Analysis not completed")
+    
+    # Generate heatmap image in requested format
+    image_bytes = generate_heatmap_image(result.heatmap_data, format)
+    
+    content_types = {
+        "png": "image/png",
+        "jpg": "image/jpeg",
+        "svg": "image/svg+xml"
+    }
+    
+    return StreamingResponse(
+        io.BytesIO(image_bytes),
+        media_type=content_types[format]
+    )
+
+@app.post("/api/v1/compare")
+async def compare_designs(
+    image_url_a: str,
+    image_url_b: str,
+    background_tasks: BackgroundTasks,
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    Compare two UI designs side-by-side.
+    
+    Returns comparison metrics:
+    - Attention differences
+    - Element visibility changes
+    - Recommended improvements
+    """
+    # Create two analysis jobs
+    comparison_id = str(uuid.uuid4())
+    
+    background_tasks.add_task(
+        process_comparison,
+        comparison_id=comparison_id,
+        image_a=image_url_a,
+        image_b=image_url_b,
+        api_key=api_key
+    )
+    
+    return {"comparison_id": comparison_id, "status": "pending"}
+
+@app.get("/api/v1/usage")
+async def get_usage_stats(api_key: str = Depends(verify_api_key)):
+    """
+    Get API usage statistics for current billing period.
+    
+    Returns:
+    - analyses_used: int
+    - analyses_limit: int
+    - reset_date: datetime
+    - current_tier: str
+    """
+    usage = db.get_usage_stats(api_key)
+    return usage
+
+# Helper functions
+def verify_api_key(authorization: str = Header(None)):
+    """Verify API key from Authorization header."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Missing or invalid API key")
+    
+    api_key = authorization.replace("Bearer ", "")
+    user = db.get_user_by_api_key(api_key)
+    
+    if not user:
+        raise HTTPException(401, "Invalid API key")
+    
+    return api_key
+
+def check_rate_limit(api_key: str, request: AnalysisRequest):
+    """Check if user has exceeded rate limit."""
+    usage = db.get_usage_stats(api_key)
+    
+    if usage.analyses_used >= usage.analyses_limit:
+        raise HTTPException(429, "Rate limit exceeded")
+
+async def process_analysis(analysis_id: str, request: AnalysisRequest, api_key: str):
+    """
+    Background task to process analysis.
+    
+    Steps:
+    1. Download and validate image
+    2. Run VLM detection
+    3. Run saliency prediction
+    4. Fuse results
+    5. Save to database
+    6. Update status
+    """
+    try:
+        # Update status
+        db.update_analysis_status(analysis_id, "processing")
+        
+        # Process image
+        image_processor = ImageProcessor()
+        image_data = await image_processor.process_upload(request.image_url)
+        
+        # Run VLM detection
+        vlm_detector = GeminiUIDetector()
+        elements = await vlm_detector.detect_elements(image_data['processed_url'])
+        
+        # Run saliency prediction
+        saliency_predictor = SaliencyPredictor()
+        saliency_map = saliency_predictor.predict_saliency(image_data['image_array'])
+        
+        # Fuse results
+        fusion_engine = HeatmapFusionEngine()
+        result = fusion_engine.fuse(
+            elements=elements['elements'],
+            saliency_map=saliency_map,
+            image_size=image_data['size']
+        )
+        
+        # Save results
+        db.save_analysis_result(
+            analysis_id=analysis_id,
+            result=result,
+            image_data=image_data,
+            api_key=api_key
+        )
+        
+        # Update status
+        db.update_analysis_status(analysis_id, "completed")
+        
+        # Increment usage counter
+        db.increment_usage(api_key)
+        
+    except Exception as e:
+        logger.error(f"Analysis {analysis_id} failed: {str(e)}")
+        db.update_analysis_status(analysis_id, "failed", error=str(e))
+
+# File: tests/test_api.py
+
+from fastapi.testclient import TestClient
+from api.main import app
+
+client = TestClient(app)
+
+class TestAPIEndpoints:
+    """
+    API endpoint tests.
+    
+    CRITICAL: All API endpoints must be tested thoroughly.
+    """
+    
+    def test_create_analysis_success(self):
+        """Test successful analysis creation."""
+        response = client.post(
+            "/api/v1/analyze",
+            json={"image_url": "https://example.com/test.png"},
+            headers={"Authorization": "Bearer test_api_key"}
+        )
+        assert response.status_code == 200
+        assert "analysis_id" in response.json()
+    
+    def test_create_analysis_missing_api_key(self):
+        """Test analysis creation without API key."""
+        response = client.post(
+            "/api/v1/analyze",
+            json={"image_url": "https://example.com/test.png"}
+        )
+        assert response.status_code == 401
+    
+    def test_create_analysis_rate_limit(self):
+        """Test rate limiting enforcement."""
+        # Make requests up to limit
+        # Next request should return 429
+        pass
+    
+    def test_get_analysis_success(self):
+        """Test retrieving completed analysis."""
+        pass
+    
+    def test_get_analysis_still_processing(self):
+        """Test retrieving analysis that's still processing."""
+        pass
+    
+    def test_get_analysis_not_found(self):
+        """Test retrieving non-existent analysis."""
+        pass
+    
+    def test_get_heatmap_image(self):
+        """Test downloading heatmap image."""
+        pass
+    
+    def test_compare_designs(self):
+        """Test A/B comparison endpoint."""
+        pass
+    
+    def test_usage_stats(self):
+        """Test usage statistics endpoint."""
+        pass
+
+# AGENT INSTRUCTION:
+# Implement all endpoints with proper error handling.
+# Test authentication, rate limiting, and all edge cases.
+# Ensure responses match OpenAPI spec.
+```
+
+---
+
+### SPRINT 3: Frontend Application (Week 5-6)
+
+#### Component 3.1: Next.js Frontend Setup
+
+**Requirements**:
+- Next.js 14 with App Router
+- TypeScript throughout
+- TailwindCSS for styling
+- Responsive design (mobile, tablet, desktop)
+- Dark mode support
+- Authentication (NextAuth.js)
+
+**Implementation**:
+```typescript
+// File: frontend/app/layout.tsx
+
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import './globals.css'
+import { Providers } from './providers'
+
+const inter = Inter({ subsets: ['latin'] })
+
+export const metadata: Metadata = {
+  title: 'GazeMap - AI-Powered Predictive Attention Heatmaps',
+  description: 'Predict where users look on your UI without eye-tracking hardware',
+  keywords: 'attention heatmap, eye tracking, ux design, ui analysis',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className}>
+        <Providers>
+          {children}
+        </Providers>
+      </body>
+    </html>
+  )
+}
+
+// File: frontend/app/providers.tsx
+
+'use client'
+
+import { SessionProvider } from 'next-auth/react'
+import { ThemeProvider } from 'next-themes'
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <SessionProvider>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        {children}
+      </ThemeProvider>
+    </SessionProvider>
+  )
+}
+
+// File: frontend/app/page.tsx
+
+import { HeroSection } from '@/components/HeroSection'
+import { FeaturesSection } from '@/components/FeaturesSection'
+import { PricingSection } from '@/components/PricingSection'
+import { CTASection } from '@/components/CTASection'
+
+export default function HomePage() {
+  return (
+    <main className="min-h-screen">
+      <HeroSection />
+      <FeaturesSection />
+      <PricingSection />
+      <CTASection />
+    </main>
+  )
+}
+
+// File: frontend/app/dashboard/page.tsx
+
+'use client'
+
+import { useState } from 'react'
+import { UploadZone } from '@/components/UploadZone'
+import { HeatmapViewer } from '@/components/HeatmapViewer'
+import { AnalysisResults } from '@/components/AnalysisResults'
+import { useSession } from 'next-auth/react'
+import { redirect } from 'next/navigation'
+
+export default function DashboardPage() {
+  const { data: session, status } = useSession()
+  const [analysisId, setAnalysisId] = useState<string | null>(null)
+  const [analysisData, setAnalysisData] = useState<any>(null)
+
+  if (status === 'unauthenticated') {
+    redirect('/login')
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div>
+          <UploadZone onAnalysisCreated={setAnalysisId} />
+        </div>
+        
+        <div>
+          {analysisData && (
+            <>
+              <HeatmapViewer data={analysisData} />
+              <AnalysisResults data={analysisData} />
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// File: frontend/components/UploadZone.tsx
+
+'use client'
+
+import { useCallback, useState } from 'react'
+import { useDropzone } from 'react-dropzone'
+import { uploadImage, createAnalysis } from '@/lib/api'
+
+interface UploadZoneProps {
+  onAnalysisCreated: (analysisId: string) => void
+}
+
+export function UploadZone({ onAnalysisCreated }: UploadZoneProps) {
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    if (acceptedFiles.length === 0) return
+
+    setUploading(true)
+    setError(null)
+
+    try {
+      // Upload image
+      const file = acceptedFiles[0]
+      const imageUrl = await uploadImage(file)
+
+      // Create analysis
+      const response = await createAnalysis({ image_url: imageUrl })
+      
+      onAnalysisCreated(response.analysis_id)
+
+      // Poll for results
+      pollForResults(response.analysis_id)
+
+    } catch (err: any) {
+      setError(err.message || 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }, [onAnalysisCreated])
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'image/png': ['.png'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/webp': ['.webp']
+    },
+    maxSize: 10 * 1024 * 1024, // 10MB
+    maxFiles: 1
+  })
+
+  async function pollForResults(analysisId: string) {
+    // Poll every 2 seconds for up to 30 seconds
+    const maxAttempts = 15
+    let attempts = 0
+
+    const interval = setInterval(async () => {
+      attempts++
+
+      try {
+        const result = await getAnalysis(analysisId)
+        
+        if (result.status === 'completed') {
+          clearInterval(interval)
+          // Handle completed analysis
+        } else if (result.status === 'failed' || attempts >= maxAttempts) {
+          clearInterval(interval)
+          setError('Analysis failed or timed out')
+        }
+      } catch (err) {
+        // Continue polling
+      }
+    }, 2000)
+  }
+
+  return (
+    <div
+      {...getRootProps()}
+      className={`
+        border-2 border-dashed rounded-lg p-12 text-center cursor-pointer
+        transition-colors
+        ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}
+        ${uploading ? 'opacity-50 cursor-not-allowed' : ''}
+      `}
+    >
+      <input {...getInputProps()} />
+      
+      {uploading ? (
+        <div className="space-y-2">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto" />
+          <p>Analyzing your design...</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <svg className="mx-auto h-12 w-12 text-gray-400" /* upload icon */ />
+          <p className="text-lg">
+            {isDragActive
+              ? 'Drop your screenshot here'
+              : 'Drag & drop a screenshot, or click to select'}
+          </p>
+          <p className="text-sm text-gray-500">
+            PNG, JPG, or WEBP up to 10MB
+          </p>
+        </div>
+      )}
+
+      {error && (
+        <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded">
+          <p className="text-red-600">{error}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// File: frontend/components/HeatmapViewer.tsx
+
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
+interface HeatmapViewerProps {
+  data: {
+    heatmap_url: string
+    original_image_url: string
+    element_scores: Array<any>
+    focal_points: Array<[number, number]>
+  }
+}
+
+export function HeatmapViewer({ data }: HeatmapViewerProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [opacity, setOpacity] = useState(0.7)
+  const [showElements, setShowElements] = useState(true)
+  const [showFocalPoints, setShowFocalPoints] = useState(true)
+
+  useEffect(() => {
+    if (!canvasRef.current) return
+
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    // Load original image
+    const originalImg = new Image()
+    originalImg.src = data.original_image_url
+    
+    originalImg.onload = () => {
+      canvas.width = originalImg.width
+      canvas.height = originalImg.height
+
+      // Draw original image
+      ctx.drawImage(originalImg, 0, 0)
+
+      // Load and overlay heatmap
+      const heatmapImg = new Image()
+      heatmapImg.src = data.heatmap_url
+      
+      heatmapImg.onload = () => {
+        ctx.globalAlpha = opacity
+        ctx.drawImage(heatmapImg, 0, 0)
+        ctx.globalAlpha = 1.0
+
+        // Draw element bounding boxes
+        if (showElements) {
+          drawElements(ctx, data.element_scores, canvas.width, canvas.height)
+        }
+
+        // Draw focal points
+        if (showFocalPoints) {
+          drawFocalPoints(ctx, data.focal_points)
+        }
+      }
+    }
+  }, [data, opacity, showElements, showFocalPoints])
+
+  function drawElements(
+    ctx: CanvasRenderingContext2D,
+    elements: any[],
+    width: number,
+    height: number
+  ) {
+    elements.forEach(elem => {
+      const [y1, x1, y2, x2] = elem.bounding_box.map((v: number, i: number) => 
+        i % 2 === 0 ? v * height / 1000 : v * width / 1000
+      )
+
+      // Color based on attention score
+      const score = elem.attention_score
+      const color = score > 70 ? 'rgba(0, 255, 0, 0.8)' :
+                    score > 40 ? 'rgba(255, 255, 0, 0.8)' :
+                    'rgba(255, 0, 0, 0.8)'
+
+      ctx.strokeStyle = color
+      ctx.lineWidth = 2
+      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1)
+
+      // Draw label
+      ctx.fillStyle = color
+      ctx.fillRect(x1, y1 - 20, 60, 20)
+      ctx.fillStyle = 'black'
+      ctx.font = '12px sans-serif'
+      ctx.fillText(`${score}%`, x1 + 5, y1 - 6)
+    })
+  }
+
+  function drawFocalPoints(ctx: CanvasRenderingContext2D, points: Array<[number, number]>) {
+    points.forEach((point, index) => {
+      const [y, x] = point
+
+      // Draw numbered circle
+      ctx.fillStyle = 'rgba(255, 0, 0, 0.8)'
+      ctx.beginPath()
+      ctx.arc(x, y, 15, 0, 2 * Math.PI)
+      ctx.fill()
+
+      ctx.fillStyle = 'white'
+      ctx.font = 'bold 14px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText((index + 1).toString(), x, y)
+    })
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-lg shadow p-4">
+        <canvas
+          ref={canvasRef}
+          className="max-w-full h-auto border border-gray-200 rounded"
+        />
+      </div>
+
+      <div className="bg-white rounded-lg shadow p-4 space-y-4">
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Heatmap Opacity: {Math.round(opacity * 100)}%
+          </label>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.1"
+            value={opacity}
+            onChange={(e) => setOpacity(parseFloat(e.target.value))}
+            className="w-full"
+          />
+        </div>
+
+        <div className="flex gap-4">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={showElements}
+              onChange={(e) => setShowElements(e.target.checked)}
+            />
+            <span>Show Element Boxes</span>
+          </label>
+
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={showFocalPoints}
+              onChange={(e) => setShowFocalPoints(e.target.checked)}
+            />
+            <span>Show Focal Points</span>
+          </label>
+        </div>
+
+        <button
+          onClick={() => {/* Download functionality */}}
+          className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
+        >
+          Download Heatmap
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// File: frontend/lib/api.ts
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+
+export async function uploadImage(file: File): Promise<string> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const response = await fetch(`${API_BASE_URL}/api/v1/upload`, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'Authorization': `Bearer ${getApiKey()}`
+    }
+  })
+
+  if (!response.ok) {
+    throw new Error('Upload failed')
+  }
+
+  const data = await response.json()
+  return data.url
+}
+
+export async function createAnalysis(params: {
+  image_url: string
+  device_type?: string
+  ui_type?: string
+}): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyze`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${getApiKey()}`
+    },
+    body: JSON.stringify(params)
+  })
+
+  if (!response.ok) {
+    throw new Error('Analysis creation failed')
+  }
+
+  return response.json()
+}
+
+export async function getAnalysis(analysisId: string): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/analyze/${analysisId}`, {
+    headers: {
+      'Authorization': `Bearer ${getApiKey()}`
+    }
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch analysis')
+  }
+
+  return response.json()
+}
+
+function getApiKey(): string {
+  // Get from session/localStorage
+  return localStorage.getItem('api_key') || ''
+}
+
+// File: tests/frontend/upload.test.tsx
+
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { UploadZone } from '@/components/UploadZone'
+
+describe('UploadZone', () => {
+  it('renders upload area', () => {
+    render(<UploadZone onAnalysisCreated={() => {}} />)
+    expect(screen.getByText(/drag & drop/i)).toBeInTheDocument()
+  })
+
+  it('handles file drop', async () => {
+    const onAnalysisCreated = jest.fn()
+    render(<UploadZone onAnalysisCreated={onAnalysisCreated} />)
+
+    const file = new File(['test'], 'test.png', { type: 'image/png' })
+    const input = screen.getByRole('textbox', { hidden: true })
+
+    fireEvent.change(input, { target: { files: [file] } })
+
+    await waitFor(() => {
+      expect(onAnalysisCreated).toHaveBeenCalled()
+    })
+  })
+
+  it('shows error for invalid file type', async () => {
+    render(<UploadZone onAnalysisCreated={() => {}} />)
+
+    const file = new File(['test'], 'test.pdf', { type: 'application/pdf' })
+    const input = screen.getByRole('textbox', { hidden: true })
+
+    fireEvent.change(input, { target: { files: [file] } })
+
+    await waitFor(() => {
+      expect(screen.getByText(/invalid file type/i)).toBeInTheDocument()
+    })
+  })
+})
+
+// AGENT INSTRUCTION:
+// Build complete frontend with all components.
+// Test user interactions thoroughly.
+// Ensure responsive design works on all devices.
+// Implement proper error handling and loading states.
+```
+
+---
+
+### SPRINT 4: Integrations (Week 7-8)
+
+#### Component 4.1: Figma Plugin
+
+**Requirements**:
+- Select frame in Figma
+- One-click "Analyze" button
+- Display heatmap overlay in plugin UI
+- Export heatmap back to Figma
+- Show element attention scores
+
+**Implementation**:
+```typescript
+// File: figma-plugin/code.ts
+
+figma.showUI(__html__, { width: 400, height: 600 })
+
+figma.ui.onmessage = async (msg) => {
+  if (msg.type === 'analyze-selection') {
+    await analyzeSelection()
+  } else if (msg.type === 'apply-heatmap') {
+    await applyHeatmap(msg.heatmapUrl, msg.analysisData)
+  }
+}
+
+async function analyzeSelection() {
+  const selection = figma.currentPage.selection
+
+  if (selection.length === 0) {
+    figma.ui.postMessage({
+      type: 'error',
+      message: 'Please select a frame to analyze'
+    })
+    return
+  }
+
+  const node = selection[0]
+
+  if (node.type !== 'FRAME' && node.type !== 'COMPONENT') {
+    figma.ui.postMessage({
+      type: 'error',
+      message: 'Please select a frame or component'
+    })
+    return
+  }
+
+  // Export frame as PNG
+  figma.ui.postMessage({ type: 'status', message: 'Exporting frame...' })
+  
+  const imageBytes = await node.exportAsync({
+    format: 'PNG',
+    constraint: { type: 'SCALE', value: 2 }
+  })
+
+  // Send to backend
+  figma.ui.postMessage({
+    type: 'image-ready',
+    imageBytes: Array.from(imageBytes),
+    width: node.width,
+    height: node.height
+  })
+}
+
+async function applyHeatmap(heatmapUrl: string, analysisData: any) {
+  // Create new frame for heatmap overlay
+  const heatmapFrame = figma.createFrame()
+  heatmapFrame.name = 'GazeMap Heatmap'
+  heatmapFrame.resize(analysisData.width, analysisData.height)
+
+  // Load heatmap image
+  const image = await loadImage(heatmapUrl)
+  heatmapFrame.fills = [{
+    type: 'IMAGE',
+    imageHash: image.hash,
+    scaleMode: 'FILL',
+    opacity: 0.7
+  }]
+
+  // Add focal point markers
+  analysisData.focal_points.forEach((point: [number, number], index: number) => {
+    const marker = figma.createEllipse()
+    marker.resize(30, 30)
+    marker.x = point[1] - 15
+    marker.y = point[0] - 15
+    marker.fills = [{ type: 'SOLID', color: { r: 1, g: 0, b: 0 }, opacity: 0.8 }]
+    
+    // Add number label
+    const text = figma.createText()
+    text.characters = (index + 1).toString()
+    text.fontSize = 16
+    text.fontName = { family: 'Inter', style: 'Bold' }
+    text.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 } }]
+    text.x = point[1] - 5
+    text.y = point[0] - 8
+
+    heatmapFrame.appendChild(marker)
+    heatmapFrame.appendChild(text)
+  })
+
+  figma.ui.postMessage({
+    type: 'success',
+    message: 'Heatmap applied successfully!'
+  })
+}
+
+async function loadImage(url: string): Promise<any> {
+  // Fetch image and create Figma image
+  const response = await fetch(url)
+  const imageBytes = new Uint8Array(await response.arrayBuffer())
+  return figma.createImage(imageBytes)
+}
+
+// File: figma-plugin/ui.html
+
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 16px;
+    }
+    .button {
+      width: 100%;
+      padding: 12px;
+      background: #0066FF;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .button:hover {
+      background: #0052CC;
+    }
+    .button:disabled {
+      background: #CCC;
+      cursor: not-allowed;
+    }
+    .results {
+      margin-top: 16px;
+    }
+    .element-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .element-item {
+      padding: 8px;
+      border-bottom: 1px solid #E0E0E0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h2>GazeMap - Attention Heatmap</h2>
+    
+    <button id="analyze-btn" class="button">
+      Analyze Selected Frame
+    </button>
+
+    <div id="status" style="margin-top: 12px; color: #666;"></div>
+
+    <div id="results" class="results" style="display: none;">
+      <h3>Analysis Results</h3>
+      
+      <div id="heatmap-container"></div>
+
+      <h4>Element Attention Scores</h4>
+      <div id="element-list" class="element-list"></div>
+
+      <button id="apply-btn" class="button" style="margin-top: 16px;">
+        Apply Heatmap to Figma
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = localStorage.getItem('gazeemap_api_key') || ''
+    const API_URL = 'https://api.gazeemap.io'
+
+    document.getElementById('analyze-btn').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'analyze-selection' } }, '*')
+    }
+
+    window.onmessage = async (event) => {
+      const msg = event.data.pluginMessage
+
+      if (msg.type === 'image-ready') {
+        await analyzeImage(msg.imageBytes, msg.width, msg.height)
+      } else if (msg.type === 'error') {
+        showStatus(msg.message, 'error')
+      } else if (msg.type === 'status') {
+        showStatus(msg.message, 'info')
+      }
+    }
+
+    async function analyzeImage(imageBytes, width, height) {
+      showStatus('
+
+
+      # File: database/models.py
+
+from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, JSON, ForeignKey, Text, Index
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+from datetime import datetime
+import secrets
+
+Base = declarative_base()
+
+class User(Base):
+    """User account model."""
+    __tablename__ = "users"
+    
+    id = Column(String(36), primary_key=True)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    api_key = Column(String(64), unique=True, nullable=False, index=True)
+    plan = Column(String(20), default="free")  # free, pro, enterprise
+    daily_limit = Column(Integer, default=10)
+    monthly_limit = Column(Integer, default=300)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    jobs = relationship("Job", back_populates="user", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<User(id={self.id}, email={self.email}, plan={self.plan})>"
+    
+    @staticmethod
+    def generate_api_key():
+        """Generate secure API key."""
+        return secrets.token_urlsafe(48)
+
+class Job(Base):
+    """Heatmap generation job model."""
+    __tablename__ = "jobs"
+    
+    id = Column(String(36), primary_key=True)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+    status = Column(String(20), default="pending", index=True)  # pending, processing, completed, failed
+    progress = Column(Integer, default=0)  # 0-100
+    input_data = Column(JSON, nullable=False)
+    error_message = Column(Text, nullable=True)
+    processing_time_seconds = Column(Float, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    
+    # Relationships
+    user = relationship("User", back_populates="jobs")
+    result = relationship("HeatmapResult", back_populates="job", uselist=False, cascade="all, delete-orphan")
+    
+    # Indexes
+    __table_args__ = (
+        Index('idx_user_created', 'user_id', 'created_at'),
+        Index('idx_status_created', 'status', 'created_at'),
+    )
+    
+    def __repr__(self):
+        return f"<Job(id={self.id}, status={self.status}, user_id={self.user_id})>"
+
+class HeatmapResult(Base):
+    """Heatmap generation result model."""
+    __tablename__ = "heatmap_results"
+    
+    id = Column(String(36), primary_key=True)
+    job_id = Column(String(36), ForeignKey("jobs.id"), nullable=False, unique=True, index=True)
+    heatmap_url = Column(String(512), nullable=False)  # S3 URL
+    thumbnail_url = Column(String(512), nullable=True)
+    element_scores = Column(JSON, nullable=False)  # List of detected elements with scores
+    focal_points = Column(JSON, nullable=False)  # Top focal points
+    scan_path = Column(JSON, nullable=False)  # Predicted scan path
+    metrics = Column(JSON, nullable=False)  # Aggregate metrics
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Relationships
+    job = relationship("Job", back_populates="result")
+    
+    def __repr__(self):
+        return f"<HeatmapResult(id={self.id}, job_id={self.job_id})>"
+
+class APILog(Base):
+    """API request logging for analytics and debugging."""
+    __tablename__ = "api_logs"
+    
+    id = Column(String(36), primary_key=True)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=True, index=True)
+    endpoint = Column(String(255), nullable=False, index=True)
+    method = Column(String(10), nullable=False)
+    status_code = Column(Integer, nullable=False)
+    response_time_ms = Column(Float, nullable=False)
+    ip_address = Column(String(45), nullable=True)
+    user
+
+
+
+
+
+
+
+
+    and continue witht rest with more of a plan rather than code for the ai agent to follow

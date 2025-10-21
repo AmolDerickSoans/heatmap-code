@@ -1,0 +1,32 @@
+# Core dependencies
+fastapi
+uvicorn[standard]
+gunicorn
+pydantic
+python-dotenv
+python-multipart
+
+# Database and caching
+alembic
+psycopg2-binary
+redis
+
+# Image processing and ML
+Pillow
+numpy
+scipy
+scikit-image
+opencv-python-headless
+
+# AI/ML services
+google-generativeai
+boto3
+
+# Real-time communication
+python-socketio
+
+# Testing
+pytest
+pytest-asyncio
+moto
+httpx

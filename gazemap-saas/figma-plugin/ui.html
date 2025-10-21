@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 16px;
+    }
+    .button {
+      width: 100%;
+      padding: 12px;
+      background: #0066FF;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .button:hover {
+      background: #0052CC;
+    }
+    .button:disabled {
+      background: #CCC;
+      cursor: not-allowed;
+    }
+    .results {
+      margin-top: 16px;
+    }
+    .element-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .element-item {
+      padding: 8px;
+      border-bottom: 1px solid #E0E0E0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h2>GazeMap - Attention Heatmap</h2>
+    
+    <button id="analyze-btn" class="button">
+      Analyze Selected Frame
+    </button>
+
+    <div id="status" style="margin-top: 12px; color: #666;"></div>
+
+    <div id="results" class="results" style="display: none;">
+      <h3>Analysis Results</h3>
+      
+      <div id="heatmap-container"></div>
+
+      <h4>Element Attention Scores</h4>
+      <div id="element-list" class="element-list"></div>
+
+      <button id="apply-btn" class="button" style="margin-top: 16px;">
+        Apply Heatmap to Figma
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = localStorage.getItem('gazeemap_api_key') || ''
+    const API_URL = 'https://api.gazeemap.io'
+
+    document.getElementById('analyze-btn').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'analyze-selection' } }, '*')
+    }
+
+    window.onmessage = async (event) => {
+      const msg = event.data.pluginMessage
+
+      if (msg.type === 'image-ready') {
+        await analyzeImage(msg.imageBytes, msg.width, msg.height)
+      } else if (msg.type === 'error') {
+        showStatus(msg.message, 'error')
+      } else if (msg.type === 'status') {
+        showStatus(msg.message, 'info')
+      }
+    }
+
+    async function analyzeImage(imageBytes, width, height) {
+      showStatus('Analyzing your design...')
+      // TODO: Implement the API call to analyze the image
+    }
+
+    function showStatus(message, type = 'info') {
+      const statusEl = document.getElementById('status')
+      statusEl.textContent = message
+      statusEl.style.color = type === 'error' ? 'red' : '#666'
+    }
+  </script>
+</body>
+</html>

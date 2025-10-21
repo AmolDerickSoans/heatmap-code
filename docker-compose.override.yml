@@ -1,0 +1,79 @@
+version: '3.8'
+
+# Development environment overrides
+# This file extends the base docker-compose.yml with development-specific settings
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.override.yml
+
+services:
+  # Development backend configuration
+  backend:
+    # Override build to use development settings
+    build:
+      context: ./gazemap-backend
+      dockerfile: Dockerfile
+    # Mount source code volumes for hot reload during development
+    volumes:
+      - ./gazemap-backend:/app
+      # Exclude Python cache directories to avoid permission issues
+      - /app/__pycache__
+      - /app/**/*.pyc
+      - /app/**/__pycache__
+    environment:
+      # Docker environment variables (explicitly set all to avoid conflicts)
+      - ENVIRONMENT=dev
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/gaze-map
+      - REDIS_URL=redis://redis:6379
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=gaze-map
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - S3_BUCKET=gaze-map-dev
+      - GOOGLE_API_KEY=mock-key
+      - OPENAI_API_KEY=mock-key
+      - GEMINI_API_KEY=mock-key
+      - AWS_ACCESS_KEY_ID=mock-key
+      - AWS_SECRET_ACCESS_KEY=mock-key
+      - AWS_DEFAULT_REGION=us-east-1
+      - NEXTAUTH_SECRET=3fe76b0738a3c6c77532bb85bc7775487a181f2d865970f1a5242b69e22d02f6
+      - NEXTAUTH_URL=http://localhost:3000
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    # Override command to enable hot reload during development
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--log-level", "debug", "--reload-dir", "/app"]
+    # Development-specific health check (changed to reasonable interval)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # Development database configuration
+  db:
+    # Expose database port for direct connections from host (development tools)
+    ports:
+      - '5434:5432'
+    volumes:
+      # Optional: Mount initialization scripts for development
+      # - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      # Development database settings (can be less secure)
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=gaze-map
+
+  # Development Redis configuration
+  redis:
+    # Expose Redis port for direct connections from host (development tools)
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis_data:/data
+    # Development Redis settings (enable append-only file for persistence)
+    command: redis-server --appendonly yes --loglevel debug

@@ -1,0 +1,102 @@
+version: '3.8'
+
+# Production environment configuration
+# This file defines production-specific settings for deployment
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.prod.yml
+
+services:
+  # Production backend configuration
+  backend:
+    build:
+      context: ./gazemap-backend
+      dockerfile: ../Dockerfile
+    restart: always
+    ports:
+      # Expose API port
+      - '8000:8000'
+    environment:
+      # Production environment variables
+      - ENVIRONMENT=production
+      - LOG_LEVEL=WARNING
+      # Database connection using secrets (password from external file)
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/gaze-map
+      - REDIS_URL=redis://redis:6379
+      # Production security settings
+      - DEBUG=false
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      # Ensure dependencies are healthy before starting
+      - db
+      - redis
+    # Production secrets management
+    secrets:
+      - postgres_password
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          # Limit CPU usage
+          cpus: '1.0'
+          # Limit memory usage
+          memory: 1G
+        reservations:
+          # Reserve minimum resources
+          cpus: '0.5'
+          memory: 512M
+    # Production health check (less frequent than development)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Production database configuration
+  db:
+    image: postgres:14
+    restart: always
+    environment:
+      # Production database settings
+      - POSTGRES_DB=gaze-map
+      - POSTGRES_USER=postgres
+      # Password loaded from secret
+    # Use Docker secrets for sensitive data
+    secrets:
+      - postgres_password
+    volumes:
+      # Use separate volume for production data
+      - postgres_prod_data:/var/lib/postgresql/data/
+    # No external port exposure in production for security
+    # Database only accessible within Docker network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Production Redis configuration
+  redis:
+    image: redis:7-alpine
+    restart: always
+    # No external port in production
+    # Redis only accessible within Docker network
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      # Use separate volume for production data
+      - redis_prod_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# Docker secrets for sensitive production data
+secrets:
+  postgres_password:
+    # Load password from external file (create this file with the actual password)
+    file: ./secrets/postgres_password.txt
+
+volumes:
+  # Production-specific volumes (separate from development)
+  postgres_prod_data:
+  redis_prod_data:

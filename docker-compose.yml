@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database service
+  # Provides persistent data storage for user data, analysis results, and metadata
+  db:
+    image: postgres:14
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=gaze-map
+    ports:
+      # Expose port 5434 on host to avoid conflicts with other PostgreSQL instances
+      - '5434:5432'
+    volumes:
+      # Mount persistent volume for database data
+      - postgres_data:/var/lib/postgresql/data/
+    healthcheck:
+      # Health check to ensure database is ready before starting dependent services
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis cache service
+  # Provides fast in-memory caching for session data, rate limiting, and temporary storage
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      # Expose port 6380 on host to avoid conflicts with other Redis instances
+      - '6380:6379'
+    volumes:
+      # Mount persistent volume for Redis data (optional, Redis can be ephemeral)
+      - redis_data:/data
+    healthcheck:
+      # Health check to ensure Redis is responding
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API service
+  # FastAPI application serving the GazeMap API endpoints
+  backend:
+    build:
+      # Build from gazemap-backend directory using the Dockerfile in that directory
+      context: ./gazemap-backend
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      # Expose port 8000 for API access
+      - '8000:8000'
+    environment:
+      # Database connection string using service names from docker network
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/gaze-map
+      # Redis connection string
+      - REDIS_URL=redis://redis:6379
+      # Override environment setting for dev
+      - ENVIRONMENT=dev
+      # Other environment variables
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=gaze-map
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - S3_BUCKET=gaze-map-dev
+      - GOOGLE_API_KEY=mock-key
+      - OPENAI_API_KEY=mock-key
+      - GEMINI_API_KEY=mock-key
+      - AWS_ACCESS_KEY_ID=mock-key
+      - AWS_SECRET_ACCESS_KEY=mock-key
+      - AWS_DEFAULT_REGION=us-east-1
+      - NEXTAUTH_SECRET=3fe76b0738a3c6c77532bb85bc7775487a181f2d865970f1a5242b69e22d02f6
+      - NEXTAUTH_URL=http://localhost:3000
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    depends_on:
+      # Ensure database and Redis are healthy before starting backend
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      # Mount source code for development (optional, allows hot reload)
+      - ./gazemap-backend:/app
+      # Exclude Python cache to avoid permission issues
+      - /app/__pycache__
+    healthcheck:
+      # Health check to ensure API is responding
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  # Named volumes for persistent data storage
+  postgres_data:
+  redis_data:
