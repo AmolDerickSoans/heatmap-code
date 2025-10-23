@@ -2,7 +2,8 @@ from sqlalchemy.orm import Session
 from database.models import User
 from database.connection import get_db
 import secrets
-from typing import Optional
+import os
+from typing import Optional, Dict
 from fastapi import HTTPException, Depends, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
@@ -16,8 +17,8 @@ def get_current_user(
     api_key = credentials.credentials
 
     # Check mock database first for development
-    import os
     if os.environ.get("ENVIRONMENT") == "dev":
+        # Import mock database
         from api.main import db as mock_db
         mock_user = mock_db.get_user_by_api_key(api_key)
         if mock_user:

@@ -56,8 +56,8 @@ app.add_middleware(
 )
 
 # Socket.IO server setup
-sio = socketio.AsyncServer(async_mode='asgi', cors_allowed_origins='*')
-socket_app = socketio.ASGIApp(sio, app)
+# sio = socketio.AsyncServer(async_mode='asgi', cors_allowed_origins='*')
+# socket_app = socketio.ASGIApp(sio, app)
 
 # Create database tables
 from database.connection import create_tables
@@ -130,13 +130,21 @@ class UsageStats(BaseModel):
 
 # Mock database functions (replace with real database implementation)
 class MockDatabase:
-    def __init__(self):
-        self.jobs = {}
-        self.results = {}
-        self.users = {}
-        self.projects = {}
-        self.versions = {}
-        self.comments = {}
+    _instance = None
+
+    def __new__(cls):
+        # Check if we already have an instance in the class
+        if not hasattr(cls, '_instance') or cls._instance is None:
+            cls._instance = super(MockDatabase, cls).__new__(cls)
+            # Initialize the instance data
+            cls._instance.jobs = {}
+            cls._instance.results = {}
+            cls._instance.users = {}
+            cls._instance.projects = {}
+            cls._instance.versions = {}
+            cls._instance.comments = {}
+            logger.info("MockDatabase instance created and initialized")
+        return cls._instance
 
     def get_user_by_api_key(self, api_key: str) -> Optional[Dict]:
         # Mock user lookup - accept dev key for development
@@ -160,13 +168,15 @@ class MockDatabase:
         }
 
     def create_job(self, job_data: Dict) -> str:
-        job_id = str(uuid.uuid4())
+        job_id = job_data.get('id', str(uuid.uuid4()))
         self.jobs[job_id] = {
             "id": job_id,
             **job_data,
             "status": "pending",
             "created_at": datetime.now()
         }
+        logger.info(f"Created job in mock database: {job_id}")
+        logger.info(f"Current jobs in mock database: {list(self.jobs.keys())}")
         return job_id
 
     def update_job_status(self, job_id: str, status: str, error_message: Optional[str] = None):
@@ -177,7 +187,11 @@ class MockDatabase:
                 self.jobs[job_id]["error_message"] = error_message
 
     def get_job(self, job_id: str) -> Optional[Dict]:
-        return self.jobs.get(job_id)
+        logger.info(f"Getting job from mock database: {job_id}")
+        logger.info(f"Current jobs in mock database: {list(self.jobs.keys())}")
+        result = self.jobs.get(job_id)
+        logger.info(f"Job lookup result: {result}")
+        return result
 
     def save_result(self, job_id: str, result_data: Dict):
         result_id = str(uuid.uuid4())
@@ -251,6 +265,7 @@ class MockDatabase:
         return self.versions.get(version_id)
 
 # Initialize mock database
+logger.info("Initializing MockDatabase instance")
 db = MockDatabase()
 
 # Add some sample projects for development
@@ -325,131 +340,131 @@ def check_rate_limit(user: User, request: AnalysisRequest):
     pass
 
 # Socket.IO event handlers for real-time collaboration
-@sio.event
-async def connect(sid, environ):
-    """Handle client connection."""
-    logger.info(f"Client connected: {sid}")
-    await sio.emit('connected', {'sid': sid}, to=sid)
+# @sio.event
+# async def connect(sid, environ):
+#     """Handle client connection."""
+#     logger.info(f"Client connected: {sid}")
+#     await sio.emit('connected', {'sid': sid}, to=sid)
 
-@sio.event
-async def disconnect(sid):
-    """Handle client disconnection."""
-    logger.info(f"Client disconnected: {sid}")
-    # TODO: Remove user from active sessions
+# @sio.event
+# async def disconnect(sid):
+#     """Handle client disconnection."""
+#     logger.info(f"Client disconnected: {sid}")
+#     # TODO: Remove user from active sessions
 
-@sio.event
-async def join_project(sid, data):
-    """Join a project collaboration session."""
-    project_id = data.get('project_id')
-    user_id = data.get('user_id', 'anonymous')
+# @sio.event
+# async def join_project(sid, data):
+#     """Join a project collaboration session."""
+#     project_id = data.get('project_id')
+#     user_id = data.get('user_id', 'anonymous')
 
-    logger.info(f"User {user_id} joining project {project_id}")
+#     logger.info(f"User {user_id} joining project {project_id}")
 
-    # Join the project room
-    await sio.enter_room(sid, f"project_{project_id}")
+#     # Join the project room
+#     await sio.enter_room(sid, f"project_{project_id}")
 
-    # Notify others in the project
-    await sio.emit('user_joined', {
-        'user_id': user_id,
-        'sid': sid
-    }, room=f"project_{project_id}", skip_sid=sid)
+#     # Notify others in the project
+#     await sio.emit('user_joined', {
+#         'user_id': user_id,
+#         'sid': sid
+#     }, room=f"project_{project_id}", skip_sid=sid)
 
-@sio.event
-async def leave_project(sid, data):
-    """Leave a project collaboration session."""
-    project_id = data.get('project_id')
-    user_id = data.get('user_id', 'anonymous')
+# @sio.event
+# async def leave_project(sid, data):
+#     """Leave a project collaboration session."""
+#     project_id = data.get('project_id')
+#     user_id = data.get('user_id', 'anonymous')
 
-    logger.info(f"User {user_id} leaving project {project_id}")
+#     logger.info(f"User {user_id} leaving project {project_id}")
 
-    # Leave the project room
-    await sio.leave_room(sid, f"project_{project_id}")
+#     # Leave the project room
+#     await sio.leave_room(sid, f"project_{project_id}")
 
-    # Notify others in the project
-    await sio.emit('user_left', {
-        'user_id': user_id,
-        'sid': sid
-    }, room=f"project_{project_id}")
+#     # Notify others in the project
+#     await sio.emit('user_left', {
+#         'user_id': user_id,
+#         'sid': sid
+#     }, room=f"project_{project_id}")
 
-@sio.event
-async def cursor_move(sid, data):
-    """Handle cursor movement updates."""
-    project_id = data.get('project_id')
-    user_id = data.get('user_id', 'anonymous')
-    x = data.get('x', 0)
-    y = data.get('y', 0)
+# @sio.event
+# async def cursor_move(sid, data):
+#     """Handle cursor movement updates."""
+#     project_id = data.get('project_id')
+#     user_id = data.get('user_id', 'anonymous')
+#     x = data.get('x', 0)
+#     y = data.get('y', 0)
 
-    # Broadcast cursor position to other users in the project
-    await sio.emit('cursor_update', {
-        'user_id': user_id,
-        'x': x,
-        'y': y
-    }, room=f"project_{project_id}", skip_sid=sid)
+#     # Broadcast cursor position to other users in the project
+#     await sio.emit('cursor_update', {
+#         'user_id': user_id,
+#         'x': x,
+#         'y': y
+#     }, room=f"project_{project_id}", skip_sid=sid)
 
-@sio.event
-async def add_comment(sid, data):
-    """Handle new comment addition."""
-    project_id = data.get('project_id')
-    version_id = data.get('version_id')
-    user_id = data.get('user_id', 'anonymous')
-    comment_text = data.get('text', '')
-    x = data.get('x', 0)
-    y = data.get('y', 0)
+# @sio.event
+# async def add_comment(sid, data):
+#     """Handle new comment addition."""
+#     project_id = data.get('project_id')
+#     version_id = data.get('version_id')
+#     user_id = data.get('user_id', 'anonymous')
+#     comment_text = data.get('text', '')
+#     x = data.get('x', 0)
+#     y = data.get('y', 0)
 
-    # TODO: Save comment to database when database integration is complete
-    comment_id = str(uuid.uuid4())
+#     # TODO: Save comment to database when database integration is complete
+#     comment_id = str(uuid.uuid4())
 
-    comment_data = {
-        'id': comment_id,
-        'user_id': user_id,
-        'text': comment_text,
-        'x': x,
-        'y': y,
-        'created_at': datetime.now().isoformat(),
-        'version_id': version_id,
-        'project_id': project_id,
-        'is_resolved': False
-    }
+#     comment_data = {
+#         'id': comment_id,
+#         'user_id': user_id,
+#         'text': comment_text,
+#         'x': x,
+#         'y': y,
+#         'created_at': datetime.now().isoformat(),
+#         'version_id': version_id,
+#         'project_id': project_id,
+#         'is_resolved': False
+#     }
 
-    # Broadcast new comment to all users in the project
-    await sio.emit('comment_added', comment_data, room=f"project_{project_id}")
+#     # Broadcast new comment to all users in the project
+#     await sio.emit('comment_added', comment_data, room=f"project_{project_id}")
 
-@sio.event
-async def update_comment(sid, data):
-    """Handle comment updates."""
-    project_id = data.get('project_id')
-    comment_id = data.get('comment_id')
-    user_id = data.get('user_id', 'anonymous')
-    comment_text = data.get('text', '')
+# @sio.event
+# async def update_comment(sid, data):
+#     """Handle comment updates."""
+#     project_id = data.get('project_id')
+#     comment_id = data.get('comment_id')
+#     user_id = data.get('user_id', 'anonymous')
+#     comment_text = data.get('text', '')
 
-    # TODO: Update comment in database
+#     # TODO: Update comment in database
 
-    update_data = {
-        'id': comment_id,
-        'user_id': user_id,
-        'text': comment_text,
-        'updated_at': datetime.now().isoformat()
-    }
+#     update_data = {
+#         'id': comment_id,
+#         'user_id': user_id,
+#         'text': comment_text,
+#         'updated_at': datetime.now().isoformat()
+#     }
 
-    # Broadcast comment update to all users in the project
-    await sio.emit('comment_updated', update_data, room=f"project_{project_id}")
+#     # Broadcast comment update to all users in the project
+#     await sio.emit('comment_updated', update_data, room=f"project_{project_id}")
 
-@sio.event
-async def delete_comment(sid, data):
-    """Handle comment deletion."""
-    project_id = data.get('project_id')
-    comment_id = data.get('comment_id')
-    user_id = data.get('user_id', 'anonymous')
+# @sio.event
+# async def delete_comment(sid, data):
+#     """Handle comment deletion."""
+#     project_id = data.get('project_id')
+#     comment_id = data.get('comment_id')
+#     user_id = data.get('user_id', 'anonymous')
 
-    # TODO: Delete comment from database
+#     # TODO: Delete comment from database
 
-    delete_data = {
-        'id': comment_id,
-        'user_id': user_id
-    }
+#     delete_data = {
+#         'id': comment_id,
+#         'user_id': user_id
+#     }
 
-    # Broadcast comment deletion to all users in the project
-    await sio.emit('comment_deleted', delete_data, room=f"project_{project_id}")
+#     # Broadcast comment deletion to all users in the project
+#     await sio.emit('comment_deleted', delete_data, room=f"project_{project_id}")
 
 # API Endpoints
 
@@ -484,26 +499,33 @@ async def create_analysis(
 
     # Create analysis job
     analysis_id = str(uuid.uuid4())
+    logger.info(f"Creating analysis job: {analysis_id}")
 
     # Use mock database for development
     import os
     if os.environ.get("ENVIRONMENT") == "dev":
         from api.main import db as mock_db
-        mock_db.create_job({
+        job_data = {
             "id": analysis_id,
             "user_id": user.id,
             "status": "pending",
             "input_data": request.dict(),
             "created_at": datetime.now()
-        })
+        }
+        logger.info(f"Job data to be created: {job_data}")
+        mock_db.create_job(job_data)
+        logger.info(f"Job created successfully in mock database: {analysis_id}")
+        logger.info(f"Current jobs in mock database: {list(mock_db.jobs.keys())}")
 
         # Queue background processing with mock db
+        logger.info(f"Queueing background task for job: {analysis_id}")
         background_tasks.add_task(
             process_analysis_mock,
             analysis_id=analysis_id,
             request=request,
             user=user
         )
+        logger.info(f"Background task queued for job: {analysis_id}")
     else:
         job = Job(
             id=analysis_id,
@@ -546,10 +568,16 @@ async def get_analysis(
     import os
     if os.environ.get("ENVIRONMENT") == "dev":
         from api.main import db as mock_db
+        logger.info(f"Retrieving analysis job: {analysis_id}")
+        logger.info(f"Current jobs in mock database: {list(mock_db.jobs.keys())}")
         job = mock_db.get_job(analysis_id)
+        logger.info(f"Job lookup result: {job}")
 
         if not job:
+            logger.info(f"Analysis job not found: {analysis_id}")
             raise HTTPException(404, "Analysis not found")
+
+        logger.info(f"Analysis job found: {analysis_id}, status: {job['status']}")
 
         if job["status"] == "processing":
             raise HTTPException(202, "Analysis still processing")
@@ -560,14 +588,17 @@ async def get_analysis(
         # Get result
         result = mock_db.get_result(analysis_id)
         if not result:
+            logger.info(f"Analysis result not found for job: {analysis_id}")
             raise HTTPException(404, "Analysis result not found")
 
+        logger.info(f"Analysis result found for job: {analysis_id}")
         return AnalysisResult(**result)
     else:
         # Query database for results
         job = db.get_job(analysis_id)
 
         if not job:
+            logger.info(f"Analysis job not found: {analysis_id}")
             raise HTTPException(404, "Analysis not found")
 
         # Verify ownership
@@ -583,8 +614,10 @@ async def get_analysis(
         # Get result
         result = db.get_result(analysis_id)
         if not result:
+            logger.info(f"Analysis result not found for job: {analysis_id}")
             raise HTTPException(404, "Analysis result not found")
 
+        logger.info(f"Analysis result found for job: {analysis_id}")
         return AnalysisResult(**result)
 
 @app.get("/api/v1/analyze/{analysis_id}/heatmap")
@@ -698,14 +731,20 @@ async def upload_image(
 
 async def process_analysis_mock(analysis_id: str, request: AnalysisRequest, user: User):
     """Mock background task to process analysis for development."""
+    logger.info(f"Starting process_analysis_mock for job: {analysis_id}")
     from api.main import db as mock_db
+    logger.info(f"Current jobs in mock database at task start: {list(mock_db.jobs.keys())}")
 
     try:
+        logger.info(f"Starting mock analysis processing for job: {analysis_id}")
         # Update status
         mock_db.update_job_status(analysis_id, "processing")
+        logger.info(f"Updated job status to processing for job: {analysis_id}")
 
         # Mock processing delay
+        logger.info(f"Starting mock processing delay for job: {analysis_id}")
         await asyncio.sleep(2)
+        logger.info(f"Completed mock processing delay for job: {analysis_id}")
 
         # Mock image data
         image_data = {
@@ -767,9 +806,14 @@ async def process_analysis_mock(analysis_id: str, request: AnalysisRequest, user
         }
 
         mock_db.save_result(analysis_id, result_data)
+        logger.info(f"Saved result for job: {analysis_id}")
         mock_db.update_job_status(analysis_id, "completed")
+        logger.info(f"Updated job status to completed for job: {analysis_id}")
+        logger.info(f"Completed mock analysis processing for job: {analysis_id}")
+        logger.info(f"Current jobs in mock database after completion: {list(mock_db.jobs.keys())}")
 
     except Exception as e:
+        logger.error(f"Mock analysis processing failed for job {analysis_id}: {str(e)}", exc_info=True)
         mock_db.update_job_status(analysis_id, "failed", str(e))
 
 async def process_analysis(analysis_id: str, request: AnalysisRequest, user: User, db: Session):
